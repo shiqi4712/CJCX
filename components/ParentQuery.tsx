@@ -9,7 +9,7 @@ export function ParentQuery({ entry }: { entry?: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const programType = normalizeProgramType(searchParams.get("program"));
-  const title = getProgramQueryTitle(programType);
+  const title = getProgramQueryTitle(programType, entry);
   const [studentName, setStudentName] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);

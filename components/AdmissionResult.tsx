@@ -105,7 +105,7 @@ function encodePlanPayload(payload: CoursePlanPayload) {
 export function AdmissionResult({ result }: { result: QueryResult }) {
   const admitted = result.admissionResult === "已录取";
   const programType = normalizeProgramType(result.programType ?? result.recommendedClass);
-  const programName = getProgramResultName(result.recommendedClass, programType);
+  const programName = getProgramResultName(result.recommendedClass, programType, result.entry);
   const certificateTitle = `${programName}录取通知书`;
   const abilityScores = buildAbilityScores(result);
   const radarPoints = buildRadarPoints(abilityScores);
@@ -251,7 +251,7 @@ export function AdmissionResult({ result }: { result: QueryResult }) {
         ) : null}
 
         <footer className="certificate-footer">
-          <p>{getProgramWelcomeNote()}</p>
+          <p>{getProgramWelcomeNote(result.entry)}</p>
           <span>{result.queryDate}</span>
         </footer>
       </div>

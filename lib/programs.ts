@@ -29,7 +29,11 @@ export function getProgramLandingName(programType: ProgramType) {
   return `${programType}·英才计划`;
 }
 
-export function getProgramQueryTitle(programType: ProgramType) {
+const TRAINING_CAMP_DISPLAY_NAME = "英才训练营";
+const TRAINING_CAMP_ENTRIES = new Set(["tykete", "pykete"]);
+
+export function getProgramQueryTitle(programType: ProgramType, entry?: string) {
+  if (entry && TRAINING_CAMP_ENTRIES.has(entry)) return `${TRAINING_CAMP_DISPLAY_NAME}录取结果查询`;
   return "英才计划录取结果查询";
 }
 
@@ -37,13 +41,17 @@ export function getProgramDisplayName(programType: ProgramType) {
   return programType === "科特特训营" ? "科特训练营" : programType;
 }
 
-export function getProgramResultName(importedName: string | null | undefined, programType: ProgramType) {
+export function getProgramResultName(importedName: string | null | undefined, programType: ProgramType, entry?: string) {
+  if (entry && TRAINING_CAMP_ENTRIES.has(entry)) return TRAINING_CAMP_DISPLAY_NAME;
   const displayName = String(importedName ?? "").trim();
   if (displayName === "特训营") return "英才特训营";
   return displayName || getProgramDisplayName(programType);
 }
 
-export function getProgramWelcomeNote() {
+export function getProgramWelcomeNote(entry?: string) {
+  if (entry && TRAINING_CAMP_ENTRIES.has(entry)) {
+    return "深圳AI编程英才训练营是编程猫面向深圳的校外线上英才特训计划";
+  }
   return "期待你的加入，一起开启编程之旅！";
 }
 
