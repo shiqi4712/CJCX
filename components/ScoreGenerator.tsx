@@ -66,6 +66,7 @@ export function ScoreGenerator({ basePath = "/score-generator" }: { basePath?: s
               <option value="科特班">科特班</option>
               <option value="育才班">育才班</option>
               <option value="英才班">英才班</option>
+              <option value="英才训练营">英才训练营</option>
             </select>
           </label>
           <label>
