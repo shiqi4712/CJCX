@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { QUERY_ENTRIES, queryScopeForHost, queryScopeForEntry, queryEntryPath, queryResultPath } from "../lib/query-scope";
+import { QUERY_ENTRIES, buildQueryScopeSql, queryScopeForHost, queryScopeForEntry, queryEntryPath, queryResultPath } from "../lib/query-scope";
 import JSZip from "jszip";
 import { decodeSession, encodeSession } from "../lib/auth";
 import { buildCoursePlanZip } from "../lib/documents";
@@ -17,7 +17,7 @@ import {
 } from "../lib/programs";
 import { checkRateLimit, resetRateLimits } from "../lib/rate-limit";
 import { getAbilityRankByOverallScore } from "../lib/result-scoring";
-import { parseSheetFile, toStudentRows } from "../lib/sheets";
+import { parseSheetFile, toStudentRows, validateStudentSheetRows } from "../lib/sheets";
 import {
   getOverview,
   getConsoleSummary,
@@ -667,6 +667,47 @@ test("reimport upgrades a legacy rejected student without creating a duplicate",
   assert.equal(overview.students[0].admission, "已录取");
   assert.equal(overview.students[0].className, "英才班");
   assert.equal(overview.students[0].score, "C");
+});
+
+test("student region imports independently and old sheets preserve stored regions", async () => {
+  resetMemoryStoreForTests();
+  const [row] = toStudentRows([{ 学生姓名: "地区学生", 成绩: "A+", 地区: " 广东省深圳市 ", 战区: "华南战区", 班级类型: "英才班" }]);
+  assert.equal(row.region, "广东省深圳市");
+  assert.equal(row.warZone, "华南战区");
+  assert.equal(toStudentRows([{ 学生姓名: "别名学生", 成绩: "A+", 归属地区: "成都市" }])[0].region, "成都市");
+  await importStudents([row]);
+  const student = await queryStudentByName(row.studentName);
+  assert.equal(student?.region, "广东省深圳市");
+  const { region: _region, ...oldRow } = row;
+  await importStudents([oldRow]);
+  assert.equal((await queryStudentByName(row.studentName))?.region, "广东省深圳市");
+  assert.equal((await getConsoleStudents("admin")).rows[0].region, "广东省深圳市");
+  await importStudents([{ ...row, region: "四川省成都市" }]);
+  assert.equal((await queryStudentByName(row.studentName))?.region, "四川省成都市");
+  await importStudents([{ ...row, region: "" }]);
+  assert.equal((await queryStudentByName(row.studentName))?.region, "");
+  await importStudents([{ studentName: "旧表新学生", score: "A+", teacherName: "未分配老师" }]);
+  assert.equal((await queryStudentByName("旧表新学生"))?.region, "");
+});
+
+test("student sheet validation reports the original spreadsheet row", () => {
+  const issues = validateStudentSheetRows([
+    { "学生姓名": "有效学生", "成绩": "A+" },
+    { "学生姓名": "缺成绩" },
+    { "成绩": "B" },
+    { "学生姓名": "", "成绩": "" }
+  ]);
+  assert.deepEqual(issues, [
+    { row: 3, message: "缺少成绩" },
+    { row: 4, message: "缺少学生姓名" }
+  ]);
+});
+
+test("query scope creates a parameterized course and class predicate", () => {
+  const scoped = buildQueryScopeSql({ courseLine: "python", yingcai: true }, 2);
+  assert.deepEqual(scoped.values, ["python"]);
+  assert.match(scoped.clauses[0], /course_line = \$2/);
+  assert.match(scoped.clauses[1], /英才/);
 });
 
 test("course-plan export creates one personalized PDF per student", async () => {

@@ -30,6 +30,17 @@ export function matchesQueryScope(student: { courseLine: string; className: stri
     (scope.yingcai === undefined || isYingcaiClass(student.programType ?? student.className) === scope.yingcai));
 }
 
+export function buildQueryScopeSql(scope: QueryScope | undefined, startIndex = 1) {
+  if (!scope) return { clauses: [], values: [] as unknown[] };
+  const clauses = [`course_line = $${startIndex}`];
+  const values: unknown[] = [scope.courseLine];
+  if (scope.yingcai !== undefined) {
+    const expression = "(LOWER(COALESCE(program_type, '')) LIKE '%英才%' OR LOWER(COALESCE(class_name, '')) LIKE '%英才%')";
+    clauses.push(scope.yingcai ? expression : `NOT ${expression}`);
+  }
+  return { clauses, values };
+}
+
 export function queryScopeForEntry(entry: string): QueryScope {
   if (!/^[a-z]+$/.test(entry) || !Object.hasOwn(QUERY_ENTRIES, `${entry}.bcmty.cn`)) {
     throw new Error("查询入口无效，请使用老师提供的链接");

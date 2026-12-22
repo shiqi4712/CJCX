@@ -31,6 +31,7 @@ type Overview = {
     programType: string;
     courseLine: CoursePlanLineId;
     warZone: string;
+    region: string;
     className: string;
     admission: string;
     queried: boolean;
@@ -285,7 +286,7 @@ function Dashboard({
         .finally(() => { if (!controller.signal.aborted) setStudentLoading(false); });
     }, 250);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [studentPage, normalizedStudentSearch, studentWarZone, overview, listRevision]);
+  }, [studentPage, normalizedStudentSearch, studentWarZone, listRevision]);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -300,7 +301,7 @@ function Dashboard({
       }).catch((error) => { if (!controller.signal.aborted) setTeacherError(error.message); })
       .finally(() => { if (!controller.signal.aborted) setTeacherLoading(false); });
     return () => controller.abort();
-  }, [teacherPage, isAdmin, overview, listRevision]);
+  }, [teacherPage, isAdmin, listRevision]);
 
   const refreshPendingReviewLogs = useCallback(async (page: number) => {
     setPendingReviewLoading(true);
@@ -372,6 +373,7 @@ function Dashboard({
       const message = `${label}上传并导入成功：新增 ${data.importedCount} 条，更新 ${data.updatedCount ?? 0} 条${data.archiveWarning ? `；${data.archiveWarning}` : ""}`;
       setUpload({ endpoint, phase: "success", percent: 100, message });
       if (input) input.value = "";
+      setListRevision((value) => value + 1);
       await refreshOverview();
     } catch (error) {
       setUpload({ endpoint, phase: "error", percent: null, message: error instanceof Error ? error.message : "导入失败，请重试。" });
@@ -392,6 +394,7 @@ function Dashboard({
       return;
       }
       setStatus("操作成功");
+      setListRevision((value) => value + 1);
       await refreshOverview();
       if (method === "DELETE" && endpoint.startsWith("/api/admin/students/")) {
         await refreshPendingReviewLogs(pendingReviewPage);
@@ -569,6 +572,7 @@ function Dashboard({
       "班级类型",
       "课线",
       "战区",
+      "地区",
       "老师",
       "查询状态",
       "查询次数",
@@ -586,6 +590,7 @@ function Dashboard({
       student.className,
       COURSE_PLAN_LINES[normalizeCoursePlanLine(student.courseLine)].name,
       student.warZone,
+      student.region ?? "",
       student.teacherName,
       student.queried ? "已查询" : "未查询",
       String(student.queryCount),
@@ -723,7 +728,7 @@ function Dashboard({
           <section className="tool-panel">
             <h3>学生成绩信息</h3>
             <p>
-              支持 .xlsx 或 .csv，表头为：学生姓名、成绩、老师姓名、班级类型、课线、战区、作业次数、视频次数、学生消息数。课线填写 Python、探月、小火箭、幼儿、低龄、高龄或 C++；B 端低龄与高龄入口分别填低龄、高龄，原幼儿及 Python 英才班入口仍填幼儿、Python。英才班课线的班级类型填写英才班，B 端 C++ 填写科特班。综合得分由系统自动生成；旧表未填写课线时默认使用探月。
+              支持 .xlsx 或 .csv，表头为：学生姓名、成绩、老师姓名、班级类型、课线、战区、地区、作业次数、视频次数、学生消息数。地区选填，建议填到城市，如“广东省深圳市”，与战区独立；缺少地区时展示通用政策咨询说明。旧表没有地区列时保留已有地区；地区单元格留空则清空已有地区。课线填写 Python、探月、小火箭、幼儿、低龄、高龄或 C++；B 端低龄与高龄入口分别填低龄、高龄，原幼儿及 Python 英才班入口仍填幼儿、Python。英才班课线的班级类型填写英才班，B 端 C++ 填写科特班。综合得分由系统自动生成；旧表未填写课线时默认使用探月。
             </p>
             <input ref={studentImportRef} type="file" accept=".xlsx,.csv" disabled={uploadBusy} />
             <button disabled={uploadBusy} onClick={() => uploadFile("/api/admin/students/import", studentImportRef.current, "学生成绩")}>
@@ -1030,6 +1035,7 @@ function Dashboard({
                 <th>班级类型</th>
                 <th>课线</th>
                 <th>战区</th>
+                <th>地区</th>
                 <th>老师</th>
                 <th>上课时间</th>
                 <th>作业</th>
@@ -1042,7 +1048,7 @@ function Dashboard({
               </tr>
             </thead>
             <tbody>
-              {studentLoading || studentError ? <tr><td colSpan={15}>
+              {studentLoading || studentError ? <tr><td colSpan={16}>
                 {studentError || "正在加载学生名单..."}
                 {studentError ? <button onClick={() => setListRevision((value) => value + 1)}>重试</button> : null}
               </td></tr> : visibleStudentRows.map((student) => (
@@ -1053,6 +1059,7 @@ function Dashboard({
                   <td>{student.className}</td>
                   <td>{COURSE_PLAN_LINES[normalizeCoursePlanLine(student.courseLine)].name}</td>
                   <td>{student.warZone || "-"}</td>
+                  <td>{student.region || "未填写"}</td>
                   <td>{student.teacherName}</td>
                   <td>{student.preferredCourseTime ?? "-"}</td>
                   <td>{student.homeworkLessonCount}</td>

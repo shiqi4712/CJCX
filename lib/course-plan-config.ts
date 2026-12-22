@@ -5,6 +5,7 @@ export const DEFAULT_COURSE_PLAN_LINE: CoursePlanLineId = "moon";
 
 export type CoursePlanPayload = {
   entry?: string;
+  region?: string;
   studentId?: string;
   student: string;
   score?: string;

@@ -61,6 +61,7 @@ export async function POST(request: Request) {
       overallScore: student.overallScore,
       programType: student.programType,
       courseLine: student.courseLine,
+      region: student.region,
       admissionResult: student.admission,
       recommendedClass: student.className,
       admissionDetail: student.detail,

@@ -175,6 +175,7 @@ async function initializePostgresSchema(sql: SqlClient) {
   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS course_line varchar(20) NOT NULL DEFAULT 'moon'");
   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS overall_score varchar(30)");
   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS war_zone varchar(50)");
+  await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS region varchar(100)");
   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS homework_lesson_count integer NOT NULL DEFAULT 0");
   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS video_count integer NOT NULL DEFAULT 0");
   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS message_count integer NOT NULL DEFAULT 0");
@@ -224,6 +225,7 @@ async function initializePostgresSchema(sql: SqlClient) {
   await sql.query("DROP INDEX IF EXISTS students_scoped_identity");
   await sql.query("ALTER TABLE students DROP CONSTRAINT IF EXISTS students_normalized_name_teacher_name_key");
   await sql.query("CREATE INDEX IF NOT EXISTS students_query_idx ON students(normalized_name, published, created_at)");
+  await sql.query("CREATE INDEX IF NOT EXISTS students_scope_query_idx ON students(normalized_name, published, course_line, program_type, created_at)");
   await sql.query("CREATE INDEX IF NOT EXISTS students_overview_time_idx ON students(created_at DESC)");
   await sql.query("CREATE INDEX IF NOT EXISTS students_import_idx ON students(normalized_name, course_line, class_name, teacher_name)");
   await sql.query("CREATE INDEX IF NOT EXISTS students_teacher_idx ON students(teacher_name)");
@@ -283,6 +285,7 @@ async function initializeMySqlSchema(sql: SqlClient) {
   await addMySqlColumnIfMissing(sql, "students", "course_line", "varchar(20) NOT NULL DEFAULT 'moon'");
   await addMySqlColumnIfMissing(sql, "students", "overall_score", "varchar(30)");
   await addMySqlColumnIfMissing(sql, "students", "war_zone", "varchar(50)");
+  await addMySqlColumnIfMissing(sql, "students", "region", "varchar(100)");
   await addMySqlColumnIfMissing(sql, "students", "homework_lesson_count", "int NOT NULL DEFAULT 0");
   await addMySqlColumnIfMissing(sql, "students", "video_count", "int NOT NULL DEFAULT 0");
   await addMySqlColumnIfMissing(sql, "students", "message_count", "int NOT NULL DEFAULT 0");
@@ -338,6 +341,7 @@ async function initializeMySqlSchema(sql: SqlClient) {
   const legacyIndex = await sql.query("SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='students' AND INDEX_NAME='students_unique_name_teacher' LIMIT 1");
   if (legacyIndex.length) await sql.query("ALTER TABLE students DROP INDEX students_unique_name_teacher");
   await createMySqlIndexIfMissing(sql, "students", "students_query_idx", "normalized_name, published, created_at");
+  await createMySqlIndexIfMissing(sql, "students", "students_scope_query_idx", "normalized_name, published, course_line, program_type, created_at");
   await createMySqlIndexIfMissing(sql, "students", "students_overview_time_idx", "created_at");
   await createMySqlIndexIfMissing(sql, "students", "students_import_idx", "normalized_name, course_line, class_name, teacher_name");
   await createMySqlIndexIfMissing(sql, "students", "students_teacher_idx", "teacher_name");

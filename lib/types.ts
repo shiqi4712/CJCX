@@ -12,6 +12,7 @@ export type Student = {
   programType: ProgramType;
   courseLine: LearningCourseLine;
   warZone: string;
+  region: string;
   admission: string;
   className: string;
   detail: string;
@@ -64,6 +65,7 @@ export type SheetStudentRow = {
   videoCount?: number;
   messageCount?: number;
   warZone?: string;
+  region?: string;
 };
 
 export type SheetTeacherRow = {

@@ -15,6 +15,7 @@ import { getAbilityRankByOverallScore } from "@/lib/result-scoring";
 
 export type QueryResult = {
   entry?: string;
+  region?: string;
   studentId: string;
   studentName: string;
   score: string;
@@ -115,6 +116,7 @@ export function AdmissionResult({ result }: { result: QueryResult }) {
   const performanceRatings = buildPerformanceRatings(result);
   const planPayload: CoursePlanPayload = {
     entry: result.entry,
+    region: result.region,
     studentId: result.studentId,
     student: result.studentName,
     score: result.score,
@@ -242,9 +244,9 @@ export function AdmissionResult({ result }: { result: QueryResult }) {
             <Link
               className="course-plan-button"
               href={`/course-plan#p=${encodePlanPayload(planPayload)}`}
-              aria-label={`查看${result.studentName}专属学习规划`}
+              aria-label={`查看${result.studentName}${programType === "英才特训营" ? "当地政策与培养规划" : "专属学习规划"}`}
             >
-              <span>查看专属学习规划</span>
+              <span>{programType === "英才特训营" ? "查看政策与培养规划" : "查看专属学习规划"}</span>
               <ArrowRight aria-hidden="true" size={17} strokeWidth={2.4} />
             </Link>
           </>

@@ -36,3 +36,7 @@ CREATE TABLE query_logs (
   result_status varchar(20) NOT NULL CHECK (result_status IN ('success', 'not_found')),
   queried_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Query performance indexes. Existing deployments can apply these with the migration script.
+CREATE INDEX IF NOT EXISTS students_scope_query_idx
+  ON students(normalized_name, published, course_line, program_type, created_at);

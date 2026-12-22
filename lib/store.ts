@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { matchesQueryScope, type QueryScope } from "./query-scope";
+import { buildQueryScopeSql, matchesQueryScope, type QueryScope } from "./query-scope";
 import { ensureSchema, getSql, hasDatabase, requireDatabaseInProduction } from "./database";
 import { normalizeCoursePlanLine } from "./course-plan-config";
 import { hashPassword, verifyPassword } from "./passwords";
@@ -167,6 +167,7 @@ function mapStudent(row: Record<string, unknown>): Student {
     programType: normalizeProgramType(String(row.program_type ?? "")),
     courseLine: normalizeCoursePlanLine(String(row.course_line ?? "")),
     warZone: row.war_zone ? String(row.war_zone) : "",
+    region: row.region ? String(row.region) : "",
     admission: String(row.admission),
     className,
     detail: String(row.detail),
@@ -227,13 +228,14 @@ export async function recordPendingReviewQuery(studentName: string, scope?: Quer
   }
 
   const sql = getSql();
+  const scoped = buildQueryScopeSql(scope, 2);
   const rows = (await sql.query(
-    `SELECT * FROM students
-     WHERE normalized_name = $1 AND published = true
-     ORDER BY created_at ASC, id ASC`,
-    [normalized]
+    `SELECT id, student_name, teacher_name FROM students
+     WHERE normalized_name = $1 AND published = true${scoped.clauses.length ? ` AND ${scoped.clauses.join(" AND ")}` : ""}
+     ORDER BY created_at ASC, id ASC LIMIT 1`,
+    [normalized, ...scoped.values]
   )) as unknown as Record<string, unknown>[];
-  const row = rows.find((item) => matchesQueryScope(mapStudent(item), scope));
+  const row = rows[0];
   await sql.query(
     `INSERT INTO query_logs (
        id, input_student_name, matched_student_id, matched_student_name, matched_teacher_name, result_status
@@ -347,13 +349,14 @@ export async function queryStudentByName(studentName: string, scope?: QueryScope
   }
 
   const sql = getSql();
+  const scoped = buildQueryScopeSql(scope, 2);
   const rows = (await sql.query(
     `SELECT * FROM students
-     WHERE normalized_name = $1 AND published = true
-     ORDER BY created_at ASC, id ASC`,
-    [normalized]
+     WHERE normalized_name = $1 AND published = true${scoped.clauses.length ? ` AND ${scoped.clauses.join(" AND ")}` : ""}
+     ORDER BY created_at ASC, id ASC LIMIT 1`,
+    [normalized, ...scoped.values]
   )) as unknown as Record<string, unknown>[];
-  const row = rows.find((item) => matchesQueryScope(mapStudent(item), scope));
+  const row = rows[0];
   const logId = randomUUID();
 
   if (!row) {
@@ -477,7 +480,7 @@ export async function getConsoleStudents(role: Role, teacherName?: string, reque
   const counts = await getSql().query(`SELECT COUNT(*) AS total FROM students ${where}`, values);
   const paging = consolePage(requestedPage, Number(counts[0].total), size);
   const rows = await getSql().query(`SELECT id, student_name, teacher_name, score, overall_score,
-    program_type, course_line, war_zone, admission, class_name, queried, query_count, last_query,
+    program_type, course_line, war_zone, region, admission, class_name, queried, query_count, last_query,
     preferred_course_time, homework_lesson_count, video_count, message_count, published, created_at, updated_at
     FROM students ${where} ORDER BY created_at DESC, id DESC LIMIT ${size} OFFSET ${(paging.page - 1) * size}`, values);
   return { ...paging, rows: rows.map(mapStudent).map(compact) };
@@ -567,7 +570,22 @@ export async function importStudents(rows: SheetStudentRow[]) {
   await ensureReady();
   let importedCount = 0;
   let updatedCount = 0;
-  const validatedTeachers = new Set<string>();
+
+  if (hasDatabase()) {
+    const teacherNames = Array.from(new Set(rows
+      .map((row) => row.teacherName?.trim())
+      .filter((name): name is string => Boolean(name && name !== "未分配老师"))));
+    if (teacherNames.length > 0) {
+      const placeholders = teacherNames.map((_, index) => `$${index + 1}`).join(",");
+      const teacherRows = (await getSql().query(
+        `SELECT teacher_name FROM teacher_accounts WHERE role = 'teacher' AND teacher_name IN (${placeholders})`,
+        teacherNames
+      )) as unknown as Array<{ teacher_name: string }>;
+      const existingTeachers = new Set(teacherRows.map((row) => String(row.teacher_name)));
+      const missingTeacher = teacherNames.find((name) => !existingTeachers.has(name));
+      if (missingTeacher) throw new Error(`老师账号不存在：${missingTeacher}`);
+    }
+  }
 
   for (const row of rows) {
     const importedClassName = String(row.programType ?? "").trim();
@@ -580,6 +598,7 @@ export async function importStudents(rows: SheetStudentRow[]) {
     const videoCount = row.videoCount ?? 0;
     const messageCount = row.messageCount ?? 0;
     const warZone = String(row.warZone ?? "").trim();
+    const region = row.region === undefined ? null : String(row.region).trim();
 
     if (!hasDatabase()) {
       const existing = memory.students.find(
@@ -597,6 +616,7 @@ export async function importStudents(rows: SheetStudentRow[]) {
           videoCount,
           messageCount,
           warZone,
+          region: region ?? existing.region,
           courseLine,
           ...admission,
           updatedAt: nowText()
@@ -618,6 +638,7 @@ export async function importStudents(rows: SheetStudentRow[]) {
           lastQuery: null,
           preferredCourseTime: null,
           warZone,
+          region: region ?? "",
           homeworkLessonCount,
           videoCount,
           messageCount,
@@ -631,15 +652,6 @@ export async function importStudents(rows: SheetStudentRow[]) {
     }
 
     const sql = getSql();
-    if (teacherName && !validatedTeachers.has(teacherName)) {
-      const teacherRows = (await sql.query(
-        "SELECT 1 FROM teacher_accounts WHERE teacher_name = $1 AND role = 'teacher'",
-        [teacherName]
-      )) as unknown[];
-      if (teacherRows.length === 0) throw new Error(`老师账号不存在：${teacherName}`);
-      validatedTeachers.add(teacherName);
-    }
-
     {
       const existing = (await sql.query(
         "SELECT id FROM students WHERE normalized_name=$1 AND course_line=$2 AND (class_name=$3 OR admission='未录取') AND program_type=$4 ORDER BY created_at ASC, id ASC LIMIT 1",
@@ -649,7 +661,7 @@ export async function importStudents(rows: SheetStudentRow[]) {
         await sql.query(
           `UPDATE students SET student_name=$2, score=$3, overall_score=$4, program_type=$5, war_zone=$6, admission=$7,
              class_name=$8, detail=$9, advice=$10, homework_lesson_count=$11, video_count=$12,
-             message_count=$13, course_line=$14, teacher_name=$15, updated_at=now() WHERE id=$1`,
+             message_count=$13, course_line=$14, teacher_name=$15, region=COALESCE($16, region), updated_at=now() WHERE id=$1`,
           [
             existing[0].id,
             row.studentName,
@@ -665,7 +677,8 @@ export async function importStudents(rows: SheetStudentRow[]) {
             videoCount,
             messageCount,
             courseLine,
-            teacherName
+            teacherName,
+            region
           ]
         );
         updatedCount += 1;
@@ -686,7 +699,7 @@ export async function importStudents(rows: SheetStudentRow[]) {
         await sql.query(
           `UPDATE students SET student_name=$2, score=$3, overall_score=$4, program_type=$5, war_zone=$6, admission=$7,
              class_name=$8, detail=$9, advice=$10, homework_lesson_count=$11, video_count=$12,
-             message_count=$13, course_line=$14, updated_at=now() WHERE id=$1`,
+             message_count=$13, course_line=$14, region=COALESCE($15, region), updated_at=now() WHERE id=$1`,
           [
             existing[0].id,
             row.studentName,
@@ -701,7 +714,8 @@ export async function importStudents(rows: SheetStudentRow[]) {
             homeworkLessonCount,
             videoCount,
             messageCount,
-            courseLine
+            courseLine,
+            region
           ]
         );
         updatedCount += 1;
@@ -710,8 +724,8 @@ export async function importStudents(rows: SheetStudentRow[]) {
         await sql.query(
           `INSERT INTO students (
              id, student_name, normalized_name, teacher_name, score, overall_score, program_type, war_zone, admission, class_name,
-             detail, advice, homework_lesson_count, video_count, message_count, course_line
-           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
+             detail, advice, homework_lesson_count, video_count, message_count, course_line, region
+           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
           [
             id,
             row.studentName,
@@ -728,7 +742,8 @@ export async function importStudents(rows: SheetStudentRow[]) {
             homeworkLessonCount,
             videoCount,
             messageCount,
-            courseLine
+            courseLine,
+            region
           ]
         );
         importedCount += 1;
@@ -740,12 +755,13 @@ export async function importStudents(rows: SheetStudentRow[]) {
     const result = (await sql.query(
       `INSERT INTO students (
          id, student_name, normalized_name, teacher_name, score, overall_score, program_type, war_zone, admission, class_name,
-         detail, advice, homework_lesson_count, video_count, message_count, course_line
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+         detail, advice, homework_lesson_count, video_count, message_count, course_line, region
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
        ON CONFLICT (normalized_name, teacher_name, course_line, class_name, program_type) DO UPDATE SET
          student_name = EXCLUDED.student_name, score = EXCLUDED.score, overall_score = EXCLUDED.overall_score,
          program_type = EXCLUDED.program_type,
          war_zone = EXCLUDED.war_zone,
+         region = COALESCE(EXCLUDED.region, students.region),
          admission = EXCLUDED.admission, class_name = EXCLUDED.class_name,
          detail = EXCLUDED.detail, advice = EXCLUDED.advice,
          homework_lesson_count = EXCLUDED.homework_lesson_count,
@@ -770,7 +786,8 @@ export async function importStudents(rows: SheetStudentRow[]) {
         homeworkLessonCount,
         videoCount,
         messageCount,
-        courseLine
+        courseLine,
+        region
       ]
     )) as unknown as Array<{ inserted: boolean }>;
     result[0]?.inserted ? (importedCount += 1) : (updatedCount += 1);

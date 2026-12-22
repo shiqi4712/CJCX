@@ -6,6 +6,8 @@ import type { SheetStudentRow, SheetTeacherRow } from "./types";
 type RecordRow = Record<string, unknown>;
 type CellValue = string | number | boolean | null;
 
+export type SheetImportIssue = { row: number; message: string };
+
 export function isSheetFile(value: unknown): value is File {
   if (!value || typeof value !== "object") return false;
   const candidate = value as { name?: unknown; size?: unknown; arrayBuffer?: unknown };
@@ -29,6 +31,19 @@ export async function parseSheetFile(file: File): Promise<RecordRow[]> {
   }
 
   return matrixToRecords(await parseXlsx(buffer));
+}
+
+export function validateStudentSheetRows(rows: RecordRow[]): SheetImportIssue[] {
+  const issues: SheetImportIssue[] = [];
+  rows.forEach((row, index) => {
+    const hasAnyValue = Object.values(row).some((value) => String(value ?? "").trim());
+    if (!hasAnyValue) return;
+    const studentName = String(getRowValue(row, ["学生姓名", "学员姓名", "姓名"]) ?? "").trim();
+    const score = String(getRowValue(row, ["成绩", "等级", "录取成绩"]) ?? "").trim();
+    if (!studentName) issues.push({ row: index + 2, message: "缺少学生姓名" });
+    if (!score) issues.push({ row: index + 2, message: "缺少成绩" });
+  });
+  return issues;
 }
 
 function parseCsv(text: string): RecordRow[] {
@@ -178,6 +193,7 @@ export function toStudentRows(rows: RecordRow[]): SheetStudentRow[] {
   return rows
     .map((row) => {
       const warZoneValue = getRowValue(row, ["战区", "战区名称"]);
+      const regionValue = getRowValue(row, ["地区", "归属地区", "归属城市", "所在地区"]);
       const courseLineValue = getRowValue(row, ["课线", "课程线", "课程课线"]);
       return {
         studentName: String(getRowValue(row, ["学生姓名", "学员姓名", "姓名"]) ?? "").trim(),
@@ -190,6 +206,7 @@ export function toStudentRows(rows: RecordRow[]): SheetStudentRow[] {
           undefined,
         courseLine: parseCoursePlanLine(courseLineValue === undefined ? undefined : String(courseLineValue)),
         ...(warZoneValue !== undefined ? { warZone: String(warZoneValue).trim() } : {}),
+        ...(regionValue !== undefined ? { region: String(regionValue).trim() } : {}),
         homeworkLessonCount: toNonNegativeInteger(
           getRowValue(row, [
             "提交作业课次数",

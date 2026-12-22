@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { queryEntryPath, queryResultPath } from "@/lib/query-scope";
+import { QingdaoPolicy } from "@/components/QingdaoPolicy";
 import {
   ArrowLeft,
   ArrowRight,
@@ -28,8 +29,9 @@ import {
 
 const AVAILABLE_CLASS_DAYS = ["星期一", "星期四", "星期五", "星期六", "星期日"];
 const AVAILABLE_CLASS_TIMES = ["14:00–15:00", "15:00–16:00", "16:00–17:00", "17:00–18:00", "18:00–19:00", "19:00–20:00", "20:00–21:00"];
-type ViewId = "roadmap" | "consensus" | "seat";
+type ViewId = "policy" | "roadmap" | "consensus" | "seat";
 const VIEWS: Array<{ id: ViewId; label: string; icon: typeof Compass }> = [
+  { id: "policy", label: "政策", icon: Compass },
   { id: "roadmap", label: "规划", icon: Compass },
   { id: "consensus", label: "共识", icon: HeartHandshake },
   { id: "seat", label: "学位", icon: GraduationCap }
@@ -166,7 +168,7 @@ function toStoredCourseTime(day: string, time: string) {
   return `${day.replace(/^星期/, "周")} ${time.replace(/–/g, "-")}`;
 }
 
-function AppHeader({ view, student, onNavigate, onLogout }: { view: ViewId; student: string; onNavigate: (view: ViewId) => void; onLogout: () => void }) {
+function AppHeader({ view, student, showPolicy, onNavigate, onLogout }: { view: ViewId; student: string; showPolicy: boolean; onNavigate: (view: ViewId) => void; onLogout: () => void }) {
   const activeIndex = VIEW_INDEX[view];
   return (
     <header className={`sticky-header ${view === "seat" ? "sticky-header--seat" : ""}`}>
@@ -174,11 +176,11 @@ function AppHeader({ view, student, onNavigate, onLogout }: { view: ViewId; stud
         <div className="student-lockup"><div className="student-avatar">{student.slice(-1)}</div><div><p>{student}家长</p></div></div>
         <button className="icon-button" type="button" onClick={onLogout} aria-label="退出报告" title="退出报告"><LogOut size={18} /></button>
       </div>
-      <nav className="step-nav" aria-label="报告章节">
-        {VIEWS.map((item, index) => {
+      <nav className={`step-nav${showPolicy ? " step-nav--policy" : ""}`} aria-label="报告章节">
+        {VIEWS.filter((item) => showPolicy || item.id !== "policy").map((item) => {
           const Icon = item.icon;
           const isActive = view === item.id;
-          return <button key={item.id} type="button" className={isActive ? "is-active" : index < activeIndex ? "is-complete" : ""} onClick={() => onNavigate(item.id)} aria-current={isActive ? "page" : undefined}><span className="step-nav__icon">{index < activeIndex ? <Check size={14} /> : <Icon size={15} />}</span><span>{item.label}</span></button>;
+          return <button key={item.id} type="button" className={isActive ? "is-active" : VIEW_INDEX[item.id] < activeIndex ? "is-complete" : ""} onClick={() => onNavigate(item.id)} aria-current={isActive ? "page" : undefined}><span className="step-nav__icon">{VIEW_INDEX[item.id] < activeIndex ? <Check size={14} /> : <Icon size={15} />}</span><span>{item.label}</span></button>;
         })}
       </nav>
     </header>
@@ -330,11 +332,39 @@ function SeatView({ payload, onBack, onReturnToQuery, onSaved }: { payload: Cour
   );
 }
 
-export function CoursePlanViewer() {
-  const [payload, setPayload] = useState<CoursePlanPayload>({ student: "学生", courseLine: "moon" });
-  const [view, setView] = useState<ViewId>("roadmap");
+export function PolicyView({ payload, onBack, onNext }: { payload: CoursePlanPayload; onBack: () => void; onNext: () => void }) {
+  const region = payload.region?.trim();
+  if (region?.includes("青岛")) return <QingdaoPolicy student={payload.student || "孩子"} onBack={onBack} onNext={onNext} />;
+  return (
+    <section className="page policy-page page--with-action">
+      <div className="page-heading page-heading--stacked">
+        <p className="eyebrow">科技特长成长路径</p>
+        <h1>{region ? `${region}政策咨询` : "了解科技特长升学路径"}</h1>
+        <p>{payload.student}的英才班学习与科技特长成长方向</p>
+      </div>
+      {region ? <p className="policy-region-note">归属地区：{region}。当地具体政策资料待补充，建议联系老师核实适用学段与最新要求。</p> : null}
+      <article className="policy-consult-card">
+        <Compass size={28} aria-hidden="true" />
+        <h2>编程特长可助力科技特长生升学，为孩子开辟多元升学路径！</h2>
+        <p>各地政策差异较大且动态调整，为了给您提供最准确、最贴合本地实际的升学规划建议，建议联系老师一对一咨询，帮孩子量身规划升学路径！</p>
+      </article>
+      <p className="policy-next-note">英才班学习可围绕编程基础、科创实践与作品表达积累能力，为探索科技特长方向做准备。英才班是课程班型，不代表学校科技特长生资格或升学录取承诺。</p>
+      <p className="policy-next-note">接下来，查看编程猫为孩子准备的专属六个月培养规划。</p>
+      <BottomAction label="查看六个月培养规划" icon={ArrowRight} onClick={onNext} secondaryAction={onBack} />
+    </section>
+  );
+}
+
+export function CoursePlanViewer({ initialPayload }: { initialPayload?: CoursePlanPayload } = {}) {
+  const [payload, setPayload] = useState<CoursePlanPayload>(initialPayload ?? { student: "学生", courseLine: "moon" });
+  const [view, setView] = useState<ViewId>(isYingcaiClass(initialPayload?.targetClass) ? "policy" : "roadmap");
   const [confirmedCourseTime, setConfirmedCourseTime] = useState<string | null>(null);
-  useEffect(() => { setPayload(readPayloadFromLocation()); }, []);
+  const showPolicy = isYingcaiClass(payload.targetClass);
+  useEffect(() => {
+    const loaded = initialPayload ?? readPayloadFromLocation();
+    setPayload(loaded);
+    setView(isYingcaiClass(loaded.targetClass) ? "policy" : "roadmap");
+  }, [initialPayload]);
   useEffect(() => { document.title = `${payload.student || "学生"}编程学习方案`; }, [payload.student]);
   function navigate(nextView: ViewId) { setView(nextView); window.scrollTo({ top: 0, behavior: "smooth" }); }
   function returnToResult() {
@@ -344,8 +374,8 @@ export function CoursePlanViewer() {
   function handleSaved(courseTime: string) { setPayload((current) => ({ ...current, preferredCourseTime: courseTime })); setConfirmedCourseTime(courseTime); }
   return (
     <main className={`app-shell ${view === "seat" ? "app-shell--seat" : ""}`}>
-      <AppHeader view={view} student={payload.student || "学生"} onNavigate={navigate} onLogout={() => { window.location.href = queryEntryPath(payload.entry); }} />
-      <div key={view} className="page-enter">{view === "roadmap" ? <RoadmapView payload={payload} onBack={returnToResult} onNext={() => navigate("consensus")} /> : null}{view === "consensus" ? <ConsensusView onNext={() => navigate("seat")} /> : null}{view === "seat" ? <SeatView payload={payload} onBack={() => navigate("consensus")} onReturnToQuery={() => { window.location.href = queryEntryPath(payload.entry); }} onSaved={handleSaved} /> : null}</div>
+      <AppHeader view={view} student={payload.student || "学生"} showPolicy={showPolicy} onNavigate={navigate} onLogout={() => { window.location.href = queryEntryPath(payload.entry); }} />
+      <div key={view} className="page-enter">{view === "policy" ? <PolicyView payload={payload} onBack={returnToResult} onNext={() => navigate("roadmap")} /> : null}{view === "roadmap" ? <RoadmapView payload={payload} onBack={showPolicy ? () => navigate("policy") : returnToResult} onNext={() => navigate("consensus")} /> : null}{view === "consensus" ? <ConsensusView onNext={() => navigate("seat")} /> : null}{view === "seat" ? <SeatView payload={payload} onBack={() => navigate("consensus")} onReturnToQuery={() => { window.location.href = queryEntryPath(payload.entry); }} onSaved={handleSaved} /> : null}</div>
       {confirmedCourseTime ? <SeatSuccessDialog student={payload.student || "孩子"} courseTime={confirmedCourseTime} onClose={() => setConfirmedCourseTime(null)} /> : null}
     </main>
   );
