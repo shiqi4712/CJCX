@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>录取结果页面 Demo</title>
+  <style>
+    :root { --red:#aa1b14; --deep:#78100d; --accent:#b6351c; --paper:#fff; --ink:#3b2521; --muted:#76504a; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); font-family:"Microsoft YaHei","PingFang SC",sans-serif; background:#aa1b14; }
+    button,select { font:inherit; }
+    .demo-tools { position:sticky; top:0; z-index:10; display:flex; justify-content:center; padding:10px 14px; background:rgba(83,11,8,.95); backdrop-filter:blur(12px); }
+    .demo-tools select { width:min(390px,100%); height:42px; padding:0 14px; border:1px solid rgba(217,88,42,.76); border-radius:8px; color:#fff; background:#97140f; font-weight:800; }
+    .page { width:min(100%,430px); min-height:100vh; margin:auto; padding:12px 10px 28px; background:linear-gradient(180deg,#b01c15,#78100d); }
+    .paper { overflow:hidden; padding-bottom:14px; border:2px solid #d9582a; border-radius:24px; background:#fff; box-shadow:0 18px 36px rgba(68,8,8,.28); }
+    .head { padding:20px 18px 18px; border-bottom:2px solid #d9582a; color:#fff; text-align:center; background:radial-gradient(circle at 86% 0,rgba(217,88,42,.34),transparent 36%),linear-gradient(180deg,#b51d15,#98140f); }
+    .head img { display:block; width:min(100%,276px); margin:auto; }
+    .head h1 { margin:14px 0 0; color:#fff; font-size:25px; line-height:1.22; letter-spacing:0; }
+    .welcome { padding:18px 16px 14px; text-align:center; background:#fff; }
+    .welcome p { margin:0 0 8px; font-size:20px; font-weight:900; }
+    .welcome p strong { color:#aa1b14; font-size:24px; }
+    .welcome .status { margin:0; color:#aa1b14; font-size:17px; font-weight:900; }
+    .summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:2px 14px 10px; }
+    .metric { display:grid; min-height:72px; align-content:center; justify-items:center; padding:8px 3px; border:1px solid rgba(182,53,28,.3); border-radius:14px; background:#fff; }
+    .metric strong { font-size:20px; line-height:1.2; }
+    .metric.ability-rank strong { color:#aa1b14; }
+    .metric span { margin-top:5px; color:#826568; font-size:12px; }
+    .panel { margin:10px 14px; padding:14px 12px; border:1px solid rgba(182,53,28,.3); border-radius:14px; background:#fff; }
+    .ability { display:grid; grid-template-columns:148px minmax(0,1fr); gap:16px; align-items:center; padding:12px 10px; }
+    svg { width:148px; height:132px; overflow:visible; }
+    .grid { fill:none; stroke:rgba(210,13,24,.18); }
+    .axis { stroke:rgba(210,13,24,.14); }
+    .shape { fill:rgba(217,88,42,.14); stroke:#b6351c; stroke-width:2; }
+    .dot { fill:#fff; stroke:#b6351c; stroke-width:2; }
+    .radar-label { fill:#7b3024; font-size:8.5px; font-weight:900; text-anchor:middle; }
+    .panel h2 { margin:0; color:#6f1b10; font-size:15px; }
+    .panel p { margin:7px 0 0; color:var(--muted); font-size:12px; line-height:1.65; }
+    .ability > div { min-width:0; padding-left:8px; }
+    .ratings { display:grid; gap:11px; margin-top:11px; }
+    .rating { display:grid; gap:4px; }
+    .rating span { color:#76584a; font-size:11px; font-weight:800; }
+    .stars { display:flex; gap:3px; color:#ead7d2; font-size:15px; line-height:1; }
+    .stars b { color:#b6351c; }
+    .schedule { display:grid; gap:12px; }
+    .group { display:grid; gap:8px; }
+    .group > b { color:#6f1b10; font-size:13px; }
+    .choices { display:grid; gap:8px; }
+    .days { grid-template-columns:repeat(5,minmax(0,1fr)); }
+    .slots { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .choices button,.confirm { min-height:40px; border:1px solid rgba(182,53,28,.38); border-radius:10px; color:#6c2d23; background:#fff; font-size:13px; font-weight:800; cursor:pointer; }
+    .choices button.active,.confirm { border-color:#b6351c; color:#fff; background:linear-gradient(180deg,#c83b20,#a51913); }
+    .confirm { min-height:44px; }
+    footer { padding:4px 14px 0; text-align:center; }
+    footer p { margin:0 0 8px; color:#8f1619; font-size:13px; font-weight:800; }
+    footer span { color:#8a8175; font-size:12px; }
+    @media (max-width:360px) { .ability { grid-template-columns:136px minmax(0,1fr); } svg { width:136px; } .head h1 { font-size:22px; } }
+  </style>
+</head>
+<body>
+  <div class="demo-tools">
+    <select id="program" aria-label="切换班型">
+      <option>英才班</option>
+      <option>特训营</option>
+      <option>育才班·英才计划</option>
+      <option>科特班·英才计划</option>
+    </select>
+  </div>
+  <main class="page">
+    <article class="paper">
+      <header class="head">
+        <img src="public/images/lab-logo-white.png" alt="北大-点猫科技人工智能教育联合实验室" />
+        <h1 id="title">英才班录取通知书</h1>
+      </header>
+      <section class="welcome">
+        <p>恭喜 <strong>张三</strong> 同学</p>
+        <div class="status" id="status">已获得英才班录取资格</div>
+      </section>
+      <section class="summary">
+        <div class="metric"><strong>98.62</strong><span>综合得分</span></div>
+        <div class="metric"><strong>A+</strong><span>综合等级</span></div>
+        <div class="metric ability-rank"><strong id="rank">前4%</strong><span>能力档位</span></div>
+      </section>
+      <section class="panel ability">
+        <svg viewBox="0 0 148 132" aria-label="五维能力图">
+          <polygon class="grid" points="74,10 132,51 110,118 38,118 16,51"/><polygon class="grid" points="74,28 114,56 99,101 49,101 34,56"/><polygon class="grid" points="74,46 96,61 88,84 60,84 52,61"/>
+          <line class="axis" x1="74" y1="68" x2="74" y2="10"/><line class="axis" x1="74" y1="68" x2="132" y2="51"/><line class="axis" x1="74" y1="68" x2="110" y2="118"/><line class="axis" x1="74" y1="68" x2="38" y2="118"/><line class="axis" x1="74" y1="68" x2="16" y2="51"/>
+          <polygon class="shape" points="74,11.7 130.8,51.4 109.2,116.9 39.1,116.5 17.2,51.4"/>
+          <circle class="dot" cx="74" cy="11.7" r="3"/><circle class="dot" cx="130.8" cy="51.4" r="3"/><circle class="dot" cx="109.2" cy="116.9" r="3"/><circle class="dot" cx="39.1" cy="116.5" r="3"/><circle class="dot" cx="17.2" cy="51.4" r="3"/>
+          <text class="radar-label" x="74" y="8">逻辑 9.70</text><text class="radar-label" x="134" y="47">创新 9.80</text><text class="radar-label" x="118" y="130">表达 9.70</text><text class="radar-label" x="30" y="130">空间 9.68</text><text class="radar-label" x="13" y="47">潜力 9.80</text>
+        </svg>
+        <div>
+          <h2>课程表现</h2>
+          <div class="ratings">
+            <div class="rating"><span>上课表现</span><div class="stars" aria-label="4颗星"><b>★</b><b>★</b><b>★</b><b>★</b>★</div></div>
+            <div class="rating"><span>作业提交</span><div class="stars" aria-label="4颗星"><b>★</b><b>★</b><b>★</b><b>★</b>★</div></div>
+            <div class="rating"><span>课程打卡</span><div class="stars" aria-label="3颗星"><b>★</b><b>★</b><b>★</b>★★</div></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel"><h2>孩子成长目标</h2><p id="goal">半年冲刺三项成长成果，提供赛事与考级辅导支持，在锻炼思维能力、提升学习成绩的同时，帮助孩子持续积累科技特长。</p></section>
+      <section class="panel"><h2>班级介绍</h2><p id="intro"></p></section>
+      <section class="panel schedule">
+        <h2>选择上课时间</h2>
+        <div class="group"><b>日期</b><div class="choices days"><button class="active">周一</button><button>周四</button><button>周五</button><button>周六</button><button>周日</button></div></div>
+        <div class="group"><b>时段</b><div class="choices slots"><button class="active">14:00-15:00</button><button>15:00-16:00</button><button>17:00-18:00</button><button>18:00-19:00</button><button>19:00-20:00</button><button>20:00-21:00</button></div></div>
+        <button class="confirm">确认录取</button>
+      </section>
+      <footer><p>期待你的加入，一起开启编程之旅！</p><span>2026年7月23日</span></footer>
+    </article>
+  </main>
+  <script>
+    const intros = {
+      "英才班": "英才特训营是编程猫依托北大共建 AI 实验室开设的重点培养项目。入选学员可优先使用实验室研发、教研资源与竞赛通道，同步提升语数英创新学习能力。前期侧重思维训练、保护学习兴趣，后期主攻竞赛，助力孩子科创发展与升学。学员需通过审核评估后入营。",
+      "特训营": "英才特训营是编程猫依托北大共建 AI 实验室开设的重点培养项目。入选学员可优先使用实验室研发、教研资源与竞赛通道，同步提升语数英创新学习能力。前期侧重思维训练、保护学习兴趣，后期主攻竞赛，助力孩子科创发展与升学。学员需通过审核评估后入营。",
+      "育才班·英才计划": "育才班是编程猫依托北京大学与点猫科技联合共建人工智能实验室背景，全新设立的人才选拔与专项培养班型。专为幼小衔接和一年级孩子打造，由优秀师资带教，定制培养思维、专注力和表达力三大能力。",
+      "科特班·英才计划": "科特班是编程猫依托北京大学与点猫科技联合共建人工智能实验室背景，全新设立的人才选拔与专项培养班型。面向展现出较强思维能力、探索兴趣与学习潜力的学员，围绕学科成绩提升、逻辑思维训练与科特升学规划展开。"
+    };
+    const keteGoal = "半年冲刺三张国家级证书，提供赛事与考级辅导支持，在锻炼思维能力、提升学习成绩的同时，帮助孩子持续积累科技特长。";
+    const defaultGoal = "半年冲刺三项成长成果，提供赛事与考级辅导支持，在锻炼思维能力、提升学习成绩的同时，帮助孩子持续积累科技特长。";
+    const select = document.querySelector("#program");
+    const overallScore = 98.62;
+    const abilityRank = Math.round(10 - ((Math.min(99, Math.max(97, overallScore)) - 97) / 2) * 8);
+    function renderProgram() {
+      const name = select.value;
+      const resultName = name === "特训营" ? "英才特训营" : name;
+      document.querySelector("#title").textContent = `${resultName}录取通知书`;
+      document.querySelector("#status").textContent = `已获得${resultName}录取资格`;
+      document.querySelector("#intro").textContent = intros[name];
+      document.querySelector("#goal").textContent = name.includes("科特班") ? keteGoal : defaultGoal;
+      document.querySelector("#rank").textContent = `前${abilityRank}%`;
+    }
+    document.querySelectorAll(".choices").forEach(group => group.addEventListener("click", event => {
+      if (event.target.tagName !== "BUTTON") return;
+      group.querySelectorAll("button").forEach(button => button.classList.remove("active"));
+      event.target.classList.add("active");
+    }));
+    select.addEventListener("change", renderProgram);
+    renderProgram();
+  </script>
+</body>
+</html>

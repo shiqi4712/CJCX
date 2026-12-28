@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>三班型家长端预览</title>
+    <style>
+      :root {
+        --bg: #f4ead7;
+        --red: #d8101d;
+        --red-deep: #97090f;
+        --gold: #e7b55d;
+        --gold-soft: #fff2cf;
+        --paper: #fffaf0;
+        --ink: #37231a;
+        --muted: #79614f;
+        --green: #0f9b63;
+        --line: #efd9a8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 8% 8%, rgba(216, 16, 29, 0.16), transparent 28%),
+          radial-gradient(circle at 92% 0%, rgba(231, 181, 93, 0.28), transparent 28%),
+          linear-gradient(180deg, #fff7e6 0%, #f1dfbf 100%);
+        font-family:
+          "Microsoft YaHei",
+          "PingFang SC",
+          "Noto Sans CJK SC",
+          sans-serif;
+      }
+
+      .page {
+        width: min(100%, 1380px);
+        margin: 0 auto;
+        padding: 28px 22px 56px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 24px;
+      }
+
+      .topbar h1 {
+        margin: 0;
+        color: #711315;
+        font-size: clamp(28px, 4vw, 46px);
+        letter-spacing: -0.04em;
+      }
+
+      .topbar p {
+        max-width: 620px;
+        margin: 8px 0 0;
+        color: #7a5140;
+        line-height: 1.7;
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 0 12px;
+        border: 1px solid rgba(151, 9, 15, 0.16);
+        border-radius: 999px;
+        color: #8d251f;
+        background: rgba(255, 255, 255, 0.58);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 26px 0 14px;
+        color: #8b1116;
+        font-size: 22px;
+      }
+
+      .section-title::before {
+        width: 8px;
+        height: 28px;
+        border-radius: 999px;
+        background: var(--red);
+        content: "";
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(320px, 1fr));
+        gap: 22px;
+        align-items: start;
+      }
+
+      .phone {
+        width: min(100%, 390px);
+        min-height: 760px;
+        margin: 0 auto;
+        overflow: hidden;
+        border: 8px solid #231713;
+        border-radius: 34px;
+        background: #b70f12;
+        box-shadow: 0 24px 60px rgba(80, 32, 12, 0.28);
+      }
+
+      .phone-caption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        color: #fff4d8;
+        background: #241713;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .tag {
+        border-radius: 999px;
+        padding: 4px 9px;
+        color: #7e160e;
+        background: #ffe1a6;
+      }
+
+      .login-screen {
+        min-height: 704px;
+        padding: 24px 24px 34px;
+        color: #fff;
+        background:
+          radial-gradient(circle at 20% 10%, rgba(255, 236, 180, 0.18), transparent 28%),
+          linear-gradient(180deg, #ef332c 0%, #c70d17 44%, #77070b 100%);
+      }
+
+      .logo {
+        display: block;
+        width: 310px;
+        max-width: 100%;
+        margin: 0 auto;
+      }
+
+      .login-copy {
+        margin-top: 220px;
+        text-align: center;
+      }
+
+      .login-copy .center {
+        margin: 0 0 10px;
+        font-size: 15px;
+        font-weight: 800;
+      }
+
+      .login-copy h2 {
+        margin: 0;
+        font-size: 25px;
+        line-height: 1.18;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+      }
+
+      .login-copy small {
+        display: block;
+        margin-top: 10px;
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 13px;
+      }
+
+      .lookup-card {
+        margin-top: 28px;
+        padding: 22px 18px;
+        border: 1px solid rgba(255, 255, 255, 0.34);
+        border-radius: 22px;
+        background: rgba(70, 0, 0, 0.17);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      }
+
+      .lookup-card label {
+        display: block;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 900;
+      }
+
+      .lookup-card input {
+        width: 100%;
+        height: 56px;
+        margin-top: 10px;
+        border: 0;
+        border-radius: 17px;
+        padding: 0 18px;
+        color: #3d2b24;
+        background: #fff7f3;
+        font-size: 15px;
+        outline: none;
+      }
+
+      .lookup-card button {
+        width: 100%;
+        min-height: 52px;
+        margin-top: 18px;
+        border: 0;
+        border-radius: 16px;
+        color: #fff;
+        background: linear-gradient(180deg, #ff4444, #ec1f2b);
+        font-size: 16px;
+        font-weight: 900;
+      }
+
+      .result-screen {
+        min-height: 704px;
+        padding: 10px 10px 24px;
+        background:
+          radial-gradient(circle at 50% -8%, rgba(255, 223, 130, 0.36), transparent 30%),
+          linear-gradient(180deg, #ed161b 0%, #b80f13 100%);
+      }
+
+      .certificate {
+        overflow: hidden;
+        border: 2px solid rgba(231, 181, 93, 0.96);
+        border-radius: 24px;
+        background:
+          radial-gradient(circle at -12% 2%, rgba(231, 181, 93, 0.2), transparent 24%),
+          linear-gradient(180deg, #fff8e9, #fffdf8);
+        box-shadow: 0 18px 36px rgba(67, 9, 8, 0.26);
+      }
+
+      .certificate-title {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 16px 12px 10px;
+        color: #6f1a10;
+      }
+
+      .certificate-title i {
+        width: 6px;
+        height: 28px;
+        border-radius: 999px;
+        background: var(--red);
+      }
+
+      .certificate-title h2 {
+        margin: 0;
+        padding-bottom: 4px;
+        border-bottom: 2px solid var(--red);
+        font-size: 23px;
+        letter-spacing: 0.06em;
+      }
+
+      .notice-head {
+        padding: 18px 14px 22px;
+        color: #fff;
+        text-align: center;
+        background:
+          radial-gradient(circle at 12% 20%, rgba(255, 232, 170, 0.18), transparent 26%),
+          linear-gradient(180deg, #f04435 0%, #d30f1a 62%, #b50912 100%);
+      }
+
+      .notice-head img {
+        display: block;
+        width: 292px;
+        max-width: 100%;
+        margin: 0 auto 10px;
+      }
+
+      .notice-head p {
+        margin: 8px 0 0;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .notice-head strong {
+        display: block;
+        margin-top: 10px;
+        font-size: 21px;
+        line-height: 1.18;
+      }
+
+      .notice-head h3 {
+        margin: 10px 0 0;
+        color: #ffe6a4;
+        font-size: 30px;
+        line-height: 1.1;
+      }
+
+      .student-block {
+        padding: 24px 18px 22px;
+        text-align: center;
+        background: #fffefb;
+      }
+
+      .student-block .kicker {
+        margin: 0;
+        color: #6b2a16;
+        font-size: 20px;
+        font-weight: 900;
+        letter-spacing: 0.2em;
+      }
+
+      .student-name {
+        margin: 6px 0 12px;
+        color: #c90f1a;
+        font-size: 52px;
+        font-weight: 900;
+        line-height: 1.05;
+      }
+
+      .student-copy {
+        margin: 0 auto 12px;
+        max-width: 310px;
+        color: #432a22;
+        font-size: 20px;
+        line-height: 1.62;
+      }
+
+      .student-copy b {
+        color: var(--red);
+        padding: 0 3px;
+      }
+
+      .status {
+        margin: 0;
+        color: var(--green);
+        font-size: 22px;
+        font-weight: 900;
+      }
+
+      .archive {
+        margin: 13px;
+        padding: 16px 12px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #fffaf0;
+      }
+
+      .archive h4 {
+        margin: 0 0 8px;
+        color: #8f180d;
+        font-size: 20px;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 84px 1fr;
+        overflow: hidden;
+        margin-top: 8px;
+        border: 1px solid #f0dcb1;
+        border-radius: 10px;
+        background: #fff;
+      }
+
+      .row span,
+      .row p {
+        margin: 0;
+        padding: 10px 11px;
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .row span {
+        display: grid;
+        align-items: center;
+        color: #7a170e;
+        background: #fff1cf;
+        font-weight: 900;
+      }
+
+      .row p b {
+        color: var(--red);
+      }
+
+      .course {
+        margin: 13px;
+        padding: 15px 12px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #fff7e6;
+      }
+
+      .course h4 {
+        margin: 0;
+        color: #d2131c;
+        font-size: 20px;
+      }
+
+      .course p {
+        margin: 5px 0 12px;
+        color: #775a43;
+        font-size: 13px;
+      }
+
+      .days,
+      .slots {
+        display: grid;
+        gap: 8px;
+      }
+
+      .days {
+        grid-template-columns: repeat(5, 1fr);
+      }
+
+      .slots {
+        grid-template-columns: repeat(2, 1fr);
+        margin-top: 8px;
+      }
+
+      .days span,
+      .slots span {
+        display: grid;
+        place-items: center;
+        min-height: 36px;
+        border: 1px solid var(--gold);
+        border-radius: 11px;
+        color: #6b3518;
+        background: #fffefa;
+        font-size: 13px;
+        font-weight: 900;
+      }
+
+      .days span.active,
+      .slots span.active {
+        color: #fff;
+        border-color: #e0161f;
+        background: linear-gradient(180deg, #f03736, #d9111c);
+      }
+
+      .program-kete {
+        --green: #0f9b63;
+      }
+
+      .program-yucai .notice-head {
+        background:
+          radial-gradient(circle at 12% 20%, rgba(255, 232, 170, 0.18), transparent 26%),
+          linear-gradient(180deg, #f34a33 0%, #c5151c 58%, #97120f 100%);
+      }
+
+      .program-yingcai .notice-head {
+        background:
+          radial-gradient(circle at 12% 20%, rgba(255, 232, 170, 0.2), transparent 26%),
+          linear-gradient(180deg, #f04435 0%, #cf0e1a 58%, #a70a12 100%);
+      }
+
+      @media (max-width: 1100px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .topbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .legend {
+          justify-content: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <div>
+          <h1>三班型家长端预览</h1>
+          <p>
+            统一品牌视觉，按学生所属班型切换标题、录取文案和简介。家长入口页按班型展示不同名称，成绩查询页由学生数据自动匹配班型。
+          </p>
+        </div>
+        <div class="legend">
+          <span>英才班：首页显示“英才班”</span>
+          <span>科特班：首页显示“科特班·英才计划”</span>
+          <span>育才班：首页显示“育才班·英才计划”</span>
+        </div>
+      </header>
+
+      <h2 class="section-title">家长登录首页预览</h2>
+      <section class="grid">
+        <article class="phone">
+          <div class="phone-caption">家长入口 <span class="tag">英才班</span></div>
+          <div class="login-screen program-yingcai">
+            <img class="logo" src="public/images/lab-logo-white.png" alt="北京大学 点猫科技" />
+            <div class="login-copy">
+              <p class="center">编程猫在线教育中心</p>
+              <h2>英才班录取结果查询</h2>
+              <small>输入学员姓名，查看本次选拔录取结果</small>
+            </div>
+            <form class="lookup-card">
+              <label>
+                学员姓名
+                <input value="" placeholder="请输入学员姓名" />
+              </label>
+              <button type="button">查询录取结果</button>
+            </form>
+          </div>
+        </article>
+
+        <article class="phone">
+          <div class="phone-caption">家长入口 <span class="tag">科特班</span></div>
+          <div class="login-screen program-kete">
+            <img class="logo" src="public/images/lab-logo-white.png" alt="北京大学 点猫科技" />
+            <div class="login-copy">
+              <p class="center">编程猫在线教育中心</p>
+              <h2>科特班·英才计划录取结果查询</h2>
+              <small>输入学员姓名，查看本次选拔录取结果</small>
+            </div>
+            <form class="lookup-card">
+              <label>
+                学员姓名
+                <input value="" placeholder="请输入学员姓名" />
+              </label>
+              <button type="button">查询录取结果</button>
+            </form>
+          </div>
+        </article>
+
+        <article class="phone">
+          <div class="phone-caption">家长入口 <span class="tag">育才班</span></div>
+          <div class="login-screen program-yucai">
+            <img class="logo" src="public/images/lab-logo-white.png" alt="北京大学 点猫科技" />
+            <div class="login-copy">
+              <p class="center">编程猫在线教育中心</p>
+              <h2>育才班·英才计划录取结果查询</h2>
+              <small>输入学员姓名，查看本次选拔录取结果</small>
+            </div>
+            <form class="lookup-card">
+              <label>
+                学员姓名
+                <input value="" placeholder="请输入学员姓名" />
+              </label>
+              <button type="button">查询录取结果</button>
+            </form>
+          </div>
+        </article>
+      </section>
+
+      <h2 class="section-title">班型成绩查询页预览</h2>
+      <section class="grid">
+        <article class="phone">
+          <div class="phone-caption">成绩页 <span class="tag">英才班</span></div>
+          <div class="result-screen program-yingcai">
+            <section class="certificate">
+              <div class="certificate-title"><i></i><h2>英才班录取通知书</h2><i></i></div>
+              <header class="notice-head">
+                <img src="public/images/lab-logo-white.png" alt="北京大学 点猫科技" />
+                <p>北大 - 点猫科技人工智能教育联合实验室</p>
+                <strong>英才班</strong>
+                <h3>英才班录取通知书</h3>
+              </header>
+              <section class="student-block">
+                <p class="kicker">恭 喜</p>
+                <div class="student-name">张三</div>
+                <p class="student-copy">本期综合成绩<b>A+</b>，已录取<b>英才班</b>。</p>
+                <p class="status">已获得英才班录取资格</p>
+              </section>
+              <section class="archive">
+                <h4>录取档案</h4>
+                <div class="row"><span>学生姓名</span><p>张三</p></div>
+                <div class="row"><span>综合成绩</span><p><b>A+</b></p></div>
+                <div class="row"><span>录取结果</span><p><b>英才班</b></p></div>
+                <div class="row"><span>班级简介</span><p>英才班面向综合表现突出的学员，侧重思维训练、竞赛能力与长期学习规划。</p></div>
+              </section>
+              <section class="course">
+                <h4>选择上课安排</h4>
+                <p>请选择日期和时段，确认后老师会优先核对。</p>
+                <div class="days"><span class="active">周一</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div>
+                <div class="slots"><span class="active">14:00-15:00</span><span>15:00-16:00</span><span>17:00-18:00</span><span>18:00-19:00</span></div>
+              </section>
+            </section>
+          </div>
+        </article>
+
+        <article class="phone">
+          <div class="phone-caption">成绩页 <span class="tag">科特班</span></div>
+          <div class="result-screen program-kete">
+            <section class="certificate">
+              <div class="certificate-title"><i></i><h2>科特班录取通知书</h2><i></i></div>
+              <header class="notice-head">
+                <img src="public/images/lab-logo-white.png" alt="北京大学 点猫科技" />
+                <p>北大 - 点猫科技人工智能教育联合实验室</p>
+                <strong>科特班·英才计划</strong>
+                <h3>科特班录取通知书</h3>
+              </header>
+              <section class="student-block">
+                <p class="kicker">恭 喜</p>
+                <div class="student-name">李四</div>
+                <p class="student-copy">本期综合成绩<b>A</b>，已录取<b>科特班</b>。</p>
+                <p class="status">已获得科特班录取资格</p>
+              </section>
+              <section class="archive">
+                <h4>录取档案</h4>
+                <div class="row"><span>学生姓名</span><p>李四</p></div>
+                <div class="row"><span>综合成绩</span><p><b>A</b></p></div>
+                <div class="row"><span>录取结果</span><p><b>科特班</b></p></div>
+                <div class="row"><span>班级简介</span><p>科特班聚焦科创素养与编程能力提升，帮助学员形成项目实践、算法思维与表达能力。</p></div>
+              </section>
+              <section class="course">
+                <h4>选择上课安排</h4>
+                <p>请选择日期和时段，确认后老师会优先核对。</p>
+                <div class="days"><span>周一</span><span class="active">周四</span><span>周五</span><span>周六</span><span>周日</span></div>
+                <div class="slots"><span>14:00-15:00</span><span class="active">15:00-16:00</span><span>17:00-18:00</span><span>18:00-19:00</span></div>
+              </section>
+            </section>
+          </div>
+        </article>
+
+        <article class="phone">
+          <div class="phone-caption">成绩页 <span class="tag">育才班</span></div>
+          <div class="result-screen program-yucai">
+            <section class="certificate">
+              <div class="certificate-title"><i></i><h2>育才班录取通知书</h2><i></i></div>
+              <header class="notice-head">
+                <img src="public/images/lab-logo-white.png" alt="北京大学 点猫科技" />
+                <p>北大 - 点猫科技人工智能教育联合实验室</p>
+                <strong>育才班·英才计划</strong>
+                <h3>育才班录取通知书</h3>
+              </header>
+              <section class="student-block">
+                <p class="kicker">恭 喜</p>
+                <div class="student-name">王五</div>
+                <p class="student-copy">本期综合成绩<b>S</b>，已录取<b>育才班</b>。</p>
+                <p class="status">已获得育才班录取资格</p>
+              </section>
+              <section class="archive">
+                <h4>录取档案</h4>
+                <div class="row"><span>学生姓名</span><p>王五</p></div>
+                <div class="row"><span>综合成绩</span><p><b>S</b></p></div>
+                <div class="row"><span>录取结果</span><p><b>育才班</b></p></div>
+                <div class="row"><span>班级简介</span><p>育才班重在兴趣保护、基础能力夯实与持续学习习惯培养，为后续进阶学习建立稳定基础。</p></div>
+              </section>
+              <section class="course">
+                <h4>选择上课安排</h4>
+                <p>请选择日期和时段，确认后老师会优先核对。</p>
+                <div class="days"><span>周一</span><span>周四</span><span class="active">周五</span><span>周六</span><span>周日</span></div>
+                <div class="slots"><span>14:00-15:00</span><span>15:00-16:00</span><span class="active">17:00-18:00</span><span>18:00-19:00</span></div>
+              </section>
+            </section>
+          </div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
