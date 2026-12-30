@@ -90,13 +90,8 @@ export function AdmissionResult({ result }: { result: QueryResult }) {
     ) : (
       <div className={styles.page}>
         <article className={styles.letter}>
-          <svg aria-hidden="true" className={styles.watermark} viewBox="0 0 400 400">
-            {Array.from({ length: 36 }, (_, i) => (
-              <ellipse key={i} cx="200" cy="200" rx="197" ry="74" transform={`rotate(${i * 5} 200 200)`} />
-            ))}
-          </svg>
           <img className={styles.labLogo} src="/images/lab-logo-color.webp" alt="北大-点猫科技人工智能教育联合实验室" />
-          <h1><img className={styles.header} src="/images/admission-header.svg" alt="录取通知书" width="507" height="234" /></h1>
+          <h1><img className={styles.header} src="/images/admission-header.svg" alt="录取通知书" width="275" height="72" /></h1>
           <p className={styles.name}>亲爱的 <strong>{result.studentName}</strong> 同学：</p>
           <p className={styles.message}>经综合评估，你凭借出色的学习表现与综合能力，在众多优秀学员中脱颖而出，现正式录取你进入</p>
           <h2 className={emphasizeName ? styles.elite : undefined}>
@@ -117,7 +112,7 @@ export function AdmissionResult({ result }: { result: QueryResult }) {
             </div>
           </section>
           <footer>
-            {simulated && result.queryDate && <span className={styles.sample}>综合得分与排名为模拟值</span>}
+            {simulated && result.queryDate && <span>综合得分与排名为模拟值</span>}
             {result.queryDate && <span>{result.queryDate}</span>}
             <strong>愿你勇攀高峰，在源码世界不断突破！</strong>
           </footer>
