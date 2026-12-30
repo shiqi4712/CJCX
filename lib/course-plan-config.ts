@@ -6,6 +6,7 @@ export const DEFAULT_COURSE_PLAN_LINE: CoursePlanLineId = "moon";
 export type CoursePlanPayload = {
   entry?: string;
   region?: string;
+  growth?: import("./growth-schedule").GrowthSchedule;
   studentId?: string;
   student: string;
   score?: string;

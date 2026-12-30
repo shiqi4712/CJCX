@@ -1,0 +1,171 @@
+.page {
+  container-type: inline-size;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom));
+}
+
+.letter {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0 7.8% 7%;
+  text-align: center;
+  color: #39241c;
+  font: 600 max(14px, 3.18cqw)/1.65 "Songti SC", "STSong", "SimSun", serif;
+  overflow-wrap: anywhere;
+  background: radial-gradient(ellipse at 50% 30%, #fffefa, transparent 72%),
+    linear-gradient(#fff9f1, #fffcf6 74%, #f9edcc);
+}
+
+.letter::before {
+  content: "";
+  position: absolute;
+  inset: 2cqw 1.7cqw 0;
+  border: 1px solid #bf8735;
+  outline: 1px solid #dfb876;
+  outline-offset: -3px;
+  pointer-events: none;
+}
+
+.letter::after {
+  content: "";
+  position: absolute;
+  inset: auto -10% -1px;
+  height: 11cqw;
+  background: linear-gradient(120deg, #88000c, #dd1819 25%, #72030b 53%, #d51b14 82%, #770408);
+  mask: radial-gradient(ellipse 56% 100% at 50% -15%, transparent 98%, black 100%);
+}
+
+.watermark {
+  position: absolute;
+  width: 128%;
+  left: -14%;
+  top: 12%;
+  z-index: -1;
+  fill: none;
+  stroke: #bf8c39;
+  stroke-width: .45;
+  opacity: .1;
+}
+
+.letter :is(h1,h2,h3,p,dl,dd) { margin: 0; }
+.letter h1 { margin-inline: -9.245%; }
+.labLogo {
+  position: absolute;
+  z-index: 1;
+  top: 4.4cqw;
+  right: 5cqw;
+  width: 39%;
+}
+.header {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.letter .name { margin: 3cqw 0 2cqw; font-size: max(16px, 3.6cqw); }
+.name strong { border-bottom: 1px solid #d2b278; padding: 0 2cqw; }
+.message { text-align: justify; }
+.letter h2 {
+  margin: 3.2cqw 0;
+  font-size: max(19px, 4.3cqw);
+  line-height: 1.45;
+  color: #bf1d15;
+}
+
+.letter .elite {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqw;
+  font-size: clamp(30px, 9cqw, 38px);
+  font-weight: 900;
+  letter-spacing: .14em;
+  color: #b01510;
+  text-shadow: 0 2px 0 #f7dcac;
+  -webkit-text-stroke: .5px;
+}
+
+.elite::before, .elite::after {
+  content: "";
+  width: 17cqw;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #c48a38);
+}
+
+.elite::after { transform: rotate(180deg); margin-left: -.14em; }
+.standards { margin-top: 9cqw; font-size: max(11px, 2.48cqw); }
+.standards h3 {
+  width: fit-content;
+  margin: 0 auto 1cqw;
+  border: 1px solid #d1a15e;
+  border-radius: 12px;
+  padding: 0 3.5cqw;
+  background: linear-gradient(120deg, #fff8e5, #ecd09d);
+  box-shadow: inset 0 0 0 2px #ffffff65;
+  color: #a91b12;
+  font-size: max(14px, 3.2cqw);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  margin: 3.3cqw auto 0;
+  width: min(100%, 340px);
+  padding: 1.6cqw 0 1.6cqw 3cqw;
+  background: #fffcf4;
+  border: 1px solid #d3a556;
+  box-shadow: inset 0 0 0 3px #f7ebd3;
+  border-radius: 10px;
+}
+
+.medal {
+  border-radius: 50%;
+  background: linear-gradient(135deg, #be8034, #ffebad, #cf8833);
+  color: #aa2016;
+  width: 2em;
+  line-height: 2;
+  box-shadow: 0 5px 0 -2px #b42919;
+}
+
+.scores { flex: 1; display: flex; }
+.scores div { flex: 1; border-left: 1px solid #edddbe; }
+.scores dd { font-size: 1.25em; color: #a51e16; }
+.stamp {
+  color: #c0281b;
+  border: 1.5px solid;
+  transform: rotate(-12deg) translateX(8%);
+  font-size: max(13px, 3cqw);
+  padding: 0 .36em;
+}
+
+.sample { color: #83512c; font-size: 11px; }
+.letter footer {
+  display: grid;
+  gap: 1cqw;
+  align-items: center;
+  margin-top: 7cqw;
+  font-size: max(10px, 2.25cqw);
+  color: #9e251b;
+}
+
+.letter footer strong { grid-row: 1; font-size: 1.15em; }
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 270px);
+  min-height: 49px;
+  margin: 16px auto 0;
+  border: 1px solid #cc9848;
+  border-radius: 25px;
+  background: linear-gradient(#ca2a1c, #9b0a0c);
+  box-shadow: inset 0 0 0 3px #b41813, inset 0 0 0 4px #ebac65, 0 5px 12px #8c120e21;
+  font-weight: bold;
+  text-decoration: none;
+  color: #fff4d9;
+}
+
+.action:active { transform: translateY(1px); }

@@ -4,12 +4,14 @@ import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getProgramQueryTitle, normalizeProgramType } from "@/lib/programs";
 import { queryResultPath } from "@/lib/query-scope";
+import { bClassName } from "@/lib/plan-journey";
 
 export function ParentQuery({ entry }: { entry?: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const programType = normalizeProgramType(searchParams.get("program"));
-  const title = getProgramQueryTitle(programType, entry);
+  const bClass = bClassName(entry);
+  const title = bClass ? `${bClass}录取结果查询` : getProgramQueryTitle(programType, entry);
   const [studentName, setStudentName] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);

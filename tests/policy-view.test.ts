@@ -1,50 +1,117 @@
+import "./css-modules";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { PolicyView } from "../components/CoursePlanViewer";
+import { CoursePlanViewer } from "../components/CoursePlanViewer";
+import { AdmissionResult } from "../components/AdmissionResult";
+import { bClassName, planViews } from "../lib/plan-journey";
+import { queryScopeForEntry } from "../lib/query-scope";
+import { getProgramQueryTitle } from "../lib/programs";
 
-test("Qingdao shows local school references and official sources", () => {
-  const html = renderToStaticMarkup(createElement(PolicyView, {
-    payload: { student: "示例学员", courseLine: "python", region: "山东省青岛市", targetClass: "英才班" },
-    onBack() {}, onNext() {}
-  }));
-  assert.match(html, /青岛二中/);
-  assert.match(html, /青岛三十九中/);
-  assert.match(html, /青岛五十八中/);
-  assert.equal((html.match(/<details/g) ?? []).length, 3);
-  assert.equal((html.match(/https:\/\/www.qingdao.gov.cn/g) ?? []).length, 3);
-  assert.match(html, /查看孩子的6个月培养规划/);
-  assert.match(html, /并非学校招生条件/);
-  assert.match(html, /信息学奥赛（NOI）/);
-  assert.match(html, /水下机器人/);
-  assert.match(html, /FRC机器人/);
-  assert.match(html, /历史资料摘读/);
-  assert.match(html, /英才班与科特方向的连接/);
-  assert.match(html, /不是学校认定的科技特长生资格/);
-  assert.match(html, /2023、2024年信息/);
-  assert.doesNotMatch(html, /335分|254分|92%|90%/);
-  assert.doesNotMatch(html, /<select|<input|当地具体政策资料待补充/);
+test("B 2.0 retains course identity and skips the growth map only for B rocket", () => {
+  for (const entry of ["bpython", "bmoon", "brocket", "bpreschool", "bhighage", "bcpp"]) {
+    const { courseLine } = queryScopeForEntry(entry);
+    const targetClass = entry === "bcpp" ? "科特班" : "英才班";
+    assert.equal(bClassName(entry), targetClass);
+    const result = renderToStaticMarkup(createElement(AdmissionResult, {
+      result: { entry, courseLine, studentId: "demo", studentName: "测试学生", score: "A+", recommendedClass: targetClass,
+        admissionResult: "已录取", admissionDetail: "", advice: "", preferredCourseTime: null, queryDate: "" }
+    }));
+    assert.match(result, /admission-header\.svg/);
+    assert.ok(result.includes(targetClass));
+    assert.doesNotMatch(result, /英才训练营/);
+    const encoded = result.match(/course-plan#p=([\w-]+)/)?.[1];
+    assert.ok(encoded);
+    const payload = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
+    assert.equal(payload.entry, entry);
+    assert.equal(payload.courseLine, courseLine);
+    assert.equal(payload.targetClass, targetClass);
+    const html = renderToStaticMarkup(createElement(CoursePlanViewer, { initialPayload: payload }));
+    const steps = ["talent", "showcase", "seat"];
+    if (entry === "brocket") {
+      assert.deepEqual(planViews(payload), steps);
+      assert.match(result, /查看编程与升学/);
+      assert.match(html, /如何助力升学/);
+      assert.doesNotMatch(result + html, /查看学员成长路径|growth-map\.webp/);
+    } else {
+      assert.deepEqual(planViews(payload), ["roadmap", ...steps]);
+      assert.match(result, /查看学员成长路径/);
+      assert.ok(html.includes(targetClass + "学员能力进阶地图"));
+      assert.equal(html.includes("kete-map-title.svg"), entry === "bcpp");
+    }
+  }
+  assert.equal(planViews({entry: "yucai", targetClass: "育才班"})[0], "roadmap");
 });
 
-test("missing region shows consultation copy and an action to continue to the plan", () => {
-  const html = renderToStaticMarkup(createElement(PolicyView, {
-    payload: { student: "测试学生", courseLine: "python", targetClass: "英才班" },
-    onBack() {}, onNext() {}
-  }));
-  assert.match(html, /编程特长可助力科技特长生升学，为孩子开辟多元升学路径/);
-  assert.match(html, /各地政策差异较大且动态调整/);
-  assert.match(html, /联系老师一对一咨询/);
-  assert.match(html, /查看六个月培养规划/);
-  assert.doesNotMatch(html, /归属地区：/);
+test("only existing training entries override the imported class as 英才训练营", () => {
+  for (const entry of ["tykete", "pykete"]) {
+    assert.equal(getProgramQueryTitle("科特班", entry), "英才训练营录取结果查询");
+    const html = renderToStaticMarkup(createElement(AdmissionResult, {
+      result: { entry, studentId: "demo", studentName: "测试学生", score: "A+", recommendedClass: "科特班",
+        admissionResult: "已录取", admissionDetail: "", advice: "", preferredCourseTime: null, queryDate: "" }
+    }));
+    assert.match(html, /英才训练营/);
+    assert.doesNotMatch(html, /英才特训营|科特班/);
+  }
 });
 
-test("region from the student record is displayed without inventing local policy", () => {
-  const html = renderToStaticMarkup(createElement(PolicyView, {
-    payload: { student: "测试学生", courseLine: "python", region: "广东省深圳市", targetClass: "英才班" },
-    onBack() {}, onNext() {}
+test("admitted students start on the growth map regardless of local materials", () => {
+  for (const region of ["青岛市", "广东省深圳市未知区", undefined]) {
+    const result = renderToStaticMarkup(createElement(AdmissionResult, {
+      result: { studentId: "demo", studentName: "测试学生", score: "A+", recommendedClass: "英才班",
+        admissionResult: "已录取", admissionDetail: "", advice: "", preferredCourseTime: null, queryDate: "", region }
+    }));
+    assert.match(result, /查看学员成长路径/);
+    assert.doesNotMatch(result, /查看政策/);
+    const html = renderToStaticMarkup(createElement(CoursePlanViewer, {
+      initialPayload: { student: "测试学生", courseLine: "python", targetClass: "英才班", region }
+    }));
+    assert.match(html, /英才班学员能力进阶地图/);
+    assert.doesNotMatch(html, /city-policies|政策|优秀学员|助力升学|确认时间 锁定学位/);
+  }
+});
+
+test("the admissions timeline leads to the showcase and omits the policy gallery", () => {
+  const html = renderToStaticMarkup(createElement(CoursePlanViewer, {
+    previewTalent: true,
+    initialPayload: { student: "测试学生", courseLine: "python", targetClass: "英才班" }
   }));
-  assert.match(html, /广东省深圳市政策咨询/);
-  assert.match(html, /当地具体政策资料待补充/);
-  assert.doesNotMatch(html, /<select|<input/);
+  assert.match(html, /小升初[\s\S]*中考[\s\S]*高考[\s\S]*查看英才班优秀学员/);
+  assert.doesNotMatch(html, /city-policies|查看报考条件与政策来源|查看六个月成长路径/);
+});
+
+test("other classes still use the original course plan", () => {
+  const html = renderToStaticMarkup(createElement(CoursePlanViewer, {
+    initialPayload: { student: "测试学生", courseLine: "python", targetClass: "科特班", region: "青岛市" }
+  }));
+  assert.match(html, /六个月学习规划[\s\S]*查看上课模式/);
+  assert.doesNotMatch(html, /英才班学员能力进阶地图|助力升学|优秀学员/);
+});
+
+test("missing region opens the growth map with imported months, without a policy tab", () => {
+  const growth = { month: 3, day: 15, first: 5, second: 7, third: 9 };
+  const html = renderToStaticMarkup(createElement(CoursePlanViewer, {
+    initialPayload: { student: "测试学生", courseLine: "python", targetClass: "英才班", growth }
+  }));
+  assert.match(html, /开营3月15日，赛考点依次为5月、7月、9月/);
+  assert.equal((html.match(/data-growth-stop=/g) ?? []).length, 5);
+  assert.match(html, /英才班学员能力进阶地图/);
+  assert.doesNotMatch(html, /科技特长生政策/);
+  assert.doesNotMatch(html, /学员成长路径/);
+  assert.doesNotMatch(html, /预约学位|bottom-action/);
+  assert.doesNotMatch(html, />课程<|每个阶段学什么|水车动画演示|编程知识目标|跨学科学习|共识|查看上课模式/);
+  assert.doesNotMatch(html, /政策咨询|报告章节|确认时间 锁定学位|>政策<|个性化成长路径|competition-plan-image|monthly-plan-section|plan-detail-image/);
+});
+
+test("growth map shows complete date and level labels, even with partial schedules", () => {
+  function renderMap(growth: {month?: number; day?: number; first?: number}) {
+    const html = renderToStaticMarkup(createElement(CoursePlanViewer, {
+      initialPayload: { student: "示例", courseLine: "python", targetClass: "英才班", growth }
+    }));
+    return Array.from(html.matchAll(/<text [^>]*>([^<]*)<\/text>/g), match => match[1]);
+  }
+  assert.deepEqual(renderMap({month: 12, day: 31, first: 11}), ["12月31日", "11月", "1级", "待定", "2级", "待定"]);
+  assert.equal(renderMap({month: 10})[0], "10月（日待定）");
+  assert.equal(renderMap({})[0], "待定");
 });
