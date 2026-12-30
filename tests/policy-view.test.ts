@@ -30,18 +30,20 @@ test("the certificate brackets each journey without skipping intermediate views"
   }
 });
 
-test("the Python Kete training-camp entry uses the current 2.0 journey", () => {
-  assert.deepEqual(planViews({ entry: "pykete", targetClass: "科特班" }), ["roadmap", "talent", "showcase", "seat"]);
-  const html = renderToStaticMarkup(createElement(CoursePlanViewer, {
-    initialPayload: { entry: "pykete", student: "测试学生", courseLine: "python", targetClass: "科特班" }
-  }));
-  assert.match(html, /英才班学员能力进阶地图/);
-  assert.doesNotMatch(html, /共识|感谢您.*信任编程猫的课程/);
-  const talentHtml = renderToStaticMarkup(createElement(CoursePlanViewer, {
-    previewTalent: true,
-    initialPayload: { entry: "pykete", student: "测试学生", courseLine: "python", targetClass: "科特班" }
-  }));
-  assert.match(talentHtml, /查看英才班优秀学员/);
+test("both Kete training-camp entries use the current 2.0 journey", () => {
+  for (const entry of ["pykete", "tykete"]) {
+    assert.deepEqual(planViews({ entry, targetClass: "科特班" }), ["roadmap", "talent", "showcase", "seat"]);
+    const html = renderToStaticMarkup(createElement(CoursePlanViewer, {
+      initialPayload: { entry, student: "测试学生", courseLine: entry === "tykete" ? "moon" : "python", targetClass: "科特班" }
+    }));
+    assert.match(html, /英才班学员能力进阶地图/);
+    assert.doesNotMatch(html, /共识|感谢您.*信任编程猫的课程/);
+    const talentHtml = renderToStaticMarkup(createElement(CoursePlanViewer, {
+      previewTalent: true,
+      initialPayload: { entry, student: "测试学生", courseLine: entry === "tykete" ? "moon" : "python", targetClass: "科特班" }
+    }));
+    assert.match(talentHtml, /查看英才班优秀学员/);
+  }
 });
 
 test("the dated certificate labels generated metrics in the score row, not the footer", () => {

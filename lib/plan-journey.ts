@@ -15,9 +15,8 @@ export function bClassName(entry?: string) {
 
 export function planViews({ entry, targetClass }: Pick<CoursePlanPayload, "entry" | "targetClass">): readonly ViewId[] {
   if (entry === "brocket") return ROCKET;
-  // pykete is the legacy Python entry for the Kete class, but its public
-  // experience is now the same Yingcai training-camp 2.0 journey.
-  return entry === "pykete" || bClassName(entry) || isYingcaiClass(targetClass) ? V2 : STANDARD;
+  // Both legacy Kete entries use the same Yingcai training-camp 2.0 journey.
+  return entry === "pykete" || entry === "tykete" || bClassName(entry) || isYingcaiClass(targetClass) ? V2 : STANDARD;
 }
 
 export function planStep(pages: readonly ViewId[], current: ViewId, step: number) {
