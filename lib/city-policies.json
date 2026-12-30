@@ -1,0 +1,2746 @@
+{
+  "合肥": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "69b1e197ad87dcf2",
+          "width": 750,
+          "height": 2578
+        },
+        {
+          "id": "070e16fbf7b6dfac",
+          "width": 750,
+          "height": 2756
+        }
+      ]
+    }
+  ],
+  "六安": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "fe5069440de32d0b",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "安庆": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "b543fe26eec487fa",
+          "width": 750,
+          "height": 1097
+        }
+      ]
+    }
+  ],
+  "北京": [
+    {
+      "area": "昌平区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "f09843cda4d362eb",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "朝阳区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "c3f1b4e12a2d9785",
+          "width": 1640,
+          "height": 1643
+        },
+        {
+          "id": "bc32b42353b712cd",
+          "width": 1640,
+          "height": 1643
+        }
+      ]
+    },
+    {
+      "area": "大兴区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "53bad0eba457e954",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "东城区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "b167cacef7ff3539",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "1850cea0ea56307d",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "房山区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "f8411f1663f40689",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "丰台区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "465130719ef0e437",
+          "width": 1640,
+          "height": 1643
+        }
+      ]
+    },
+    {
+      "area": "海淀区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "994377ad0b0756cf",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "49b79436e557087c",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "700faedaffb1fa8f",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "怀柔区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "abd365e5e6fb3b52",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "石景山区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "1b6516c553c1c0a3",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "顺义区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "baa0723e312f84ae",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "通州区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "a5559665ca603db9",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "西城区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "93fd9002a50da835",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "94b6eead3b5557de",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    }
+  ],
+  "重庆": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "17dd5395f19749dd",
+          "width": 750,
+          "height": 871
+        }
+      ]
+    }
+  ],
+  "福州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "8e558271a5ecd17d",
+          "width": 750,
+          "height": 2063
+        },
+        {
+          "id": "81e1a4373b5cd1ed",
+          "width": 750,
+          "height": 2530
+        }
+      ]
+    }
+  ],
+  "南平": [
+    {
+      "area": "",
+      "year": 2024,
+      "pages": [
+        {
+          "id": "ee14ea81ffd22ea4",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    }
+  ],
+  "莆田": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "b463db48fda8e789",
+          "width": 750,
+          "height": 1045
+        }
+      ]
+    }
+  ],
+  "宁德": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "9afc03615bf9097d",
+          "width": 750,
+          "height": 914
+        }
+      ]
+    }
+  ],
+  "龙岩": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "9530f86848de27cd",
+          "width": 750,
+          "height": 890
+        }
+      ]
+    }
+  ],
+  "厦门": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "9538075914a1474c",
+          "width": 750,
+          "height": 1012
+        }
+      ]
+    }
+  ],
+  "漳州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "6c77dda80cbaeff6",
+          "width": 750,
+          "height": 618
+        }
+      ]
+    }
+  ],
+  "泉州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "13dc4a95ef1688ed",
+          "width": 750,
+          "height": 783
+        }
+      ]
+    }
+  ],
+  "三明": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "f8ca22b106b68da5",
+          "width": 750,
+          "height": 1000
+        }
+      ]
+    }
+  ],
+  "嘉峪关": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "3507b82804f43d9f",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "兰州": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "34b50d5071863386",
+          "width": 1004,
+          "height": 1784
+        },
+        {
+          "id": "6c2aa0a1c507a30a",
+          "width": 1004,
+          "height": 1784
+        },
+        {
+          "id": "e504b683e031eefd",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    }
+  ],
+  "平凉": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "372055b3884b66ef",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    }
+  ],
+  "肇庆": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "5dc74b86bdaf613b",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "佛山": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "147595423c4390b0",
+          "width": 750,
+          "height": 1504
+        }
+      ]
+    }
+  ],
+  "茂名": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "95536ce49185da96",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    }
+  ],
+  "河源": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "0086d8f318492ee6",
+          "width": 750,
+          "height": 1369
+        }
+      ]
+    }
+  ],
+  "惠州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "4ab6fb7650f80974",
+          "width": 750,
+          "height": 884
+        }
+      ]
+    }
+  ],
+  "清远": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "d8a672d85c068262",
+          "width": 750,
+          "height": 834
+        }
+      ]
+    }
+  ],
+  "汕头": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "eed5ca39a3f8fa6b",
+          "width": 750,
+          "height": 956
+        }
+      ]
+    }
+  ],
+  "韶关": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "30a3e93cd9054a7a",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    }
+  ],
+  "阳江": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "d72beb0998aeb252",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    }
+  ],
+  "湛江": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "64f32557c0ef817b",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    }
+  ],
+  "珠海": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "de367ec97de1e02f",
+          "width": 1640,
+          "height": 1626
+        },
+        {
+          "id": "98529a3a43c2ffde",
+          "width": 1640,
+          "height": 1626
+        },
+        {
+          "id": "c2ab7bdc140cdb0b",
+          "width": 1640,
+          "height": 1626
+        },
+        {
+          "id": "b5f2ea790bbd3a26",
+          "width": 1640,
+          "height": 1626
+        }
+      ]
+    }
+  ],
+  "深圳": [
+    {
+      "area": "宝安区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "76fb54d97b73ddad",
+          "width": 1640,
+          "height": 1643
+        }
+      ]
+    },
+    {
+      "area": "福田区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "c9a0b9fb6934dee4",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "光明区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "c09260b43cb70c09",
+          "width": 1640,
+          "height": 1643
+        }
+      ]
+    },
+    {
+      "area": "龙岗区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "df11cf64a7bb31d9",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    },
+    {
+      "area": "龙华区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "74ff62876b472e17",
+          "width": 1640,
+          "height": 1643
+        }
+      ]
+    },
+    {
+      "area": "罗湖区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "5f5aa5ded86427f4",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    },
+    {
+      "area": "南山区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "889360a9b871fea8",
+          "width": 1640,
+          "height": 1643
+        }
+      ]
+    },
+    {
+      "area": "坪山区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "28507ac1ab0ec1e2",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    },
+    {
+      "area": "盐田区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "5739f39a621731fe",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    },
+    {
+      "area": "大鹏新区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "77bf5a69276b5132",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    }
+  ],
+  "东莞": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "13eacfbe335d6419",
+          "width": 750,
+          "height": 1400
+        },
+        {
+          "id": "1f7e7f47058b7db4",
+          "width": 750,
+          "height": 2037
+        }
+      ]
+    }
+  ],
+  "中山": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "daa6763a73c911fd",
+          "width": 750,
+          "height": 1872
+        }
+      ]
+    }
+  ],
+  "广州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "daf09d3edade8548",
+          "width": 750,
+          "height": 4324
+        },
+        {
+          "id": "f6e65ccf1be92aae",
+          "width": 750,
+          "height": 4431
+        }
+      ]
+    },
+    {
+      "area": "白云区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "58a0b20ed073f957",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    },
+    {
+      "area": "从化区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "def100d37aab29d8",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    },
+    {
+      "area": "番禺区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "86e236e8ff5cd23d",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    },
+    {
+      "area": "海珠区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "a539db9b796ea2ff",
+          "width": 1004,
+          "height": 1784
+        },
+        {
+          "id": "202ad3a1ee34d0af",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    },
+    {
+      "area": "花都区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "ed2309ac2b95a936",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    },
+    {
+      "area": "黄埔区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "23f593d31c8eb7db",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    },
+    {
+      "area": "荔湾区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "9c5596208ed39831",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    },
+    {
+      "area": "南沙区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "d4735b3bd3afc93b",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    },
+    {
+      "area": "天河区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "c5b8e6f0b70efede",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    },
+    {
+      "area": "越秀区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "157d5113ea152d14",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    },
+    {
+      "area": "增城区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "b242f063774fd0c1",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    }
+  ],
+  "钦州": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "49e8e90816746e0e",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "玉林": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "381b7532f7268687",
+          "width": 750,
+          "height": 1596
+        },
+        {
+          "id": "0d735181cab6937e",
+          "width": 750,
+          "height": 2235
+        }
+      ]
+    }
+  ],
+  "桂林": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "652c6cbca1326bad",
+          "width": 750,
+          "height": 949
+        }
+      ]
+    }
+  ],
+  "贺州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "cd4a463cef5bac4f",
+          "width": 750,
+          "height": 595
+        }
+      ]
+    }
+  ],
+  "贵港": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "2cdb201393a2e3a4",
+          "width": 750,
+          "height": 991
+        }
+      ]
+    }
+  ],
+  "柳州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "5f891db2bf74a25f",
+          "width": 750,
+          "height": 2578
+        }
+      ]
+    }
+  ],
+  "南宁": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "585c0f404295c3c0",
+          "width": 750,
+          "height": 2131
+        }
+      ]
+    }
+  ],
+  "梧州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "de4803cd5eadfca9",
+          "width": 750,
+          "height": 1194
+        }
+      ]
+    }
+  ],
+  "河池": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "6b9b48a22b49ce5a",
+          "width": 750,
+          "height": 835
+        }
+      ]
+    }
+  ],
+  "遵义": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "95a9f2f0b41e489a",
+          "width": 750,
+          "height": 2425
+        }
+      ]
+    }
+  ],
+  "安顺": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "dfe8c7d5b09a10dd",
+          "width": 1004,
+          "height": 1784
+        },
+        {
+          "id": "7a91165f7932e286",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    }
+  ],
+  "毕节": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "eb7ac69722445b8e",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "贵阳": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "07533aa744e14f29",
+          "width": 750,
+          "height": 1248
+        }
+      ]
+    }
+  ],
+  "铜仁": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "6ceaaa17a3d7e631",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "海口": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "c31314c23770e7cd",
+          "width": 1004,
+          "height": 1784
+        },
+        {
+          "id": "8dda654899fae9a1",
+          "width": 1004,
+          "height": 1784
+        },
+        {
+          "id": "3ef57f74288ce213",
+          "width": 1004,
+          "height": 1784
+        },
+        {
+          "id": "7707de1159e234d0",
+          "width": 1004,
+          "height": 1784
+        },
+        {
+          "id": "07f761f1da7001b1",
+          "width": 1004,
+          "height": 1784
+        },
+        {
+          "id": "9caf422dc69ae186",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    }
+  ],
+  "三亚": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "0a53d146897d0ce3",
+          "width": 1640,
+          "height": 1655
+        },
+        {
+          "id": "ad3f75b430e766b4",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "67d56fe03d6d2104",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    }
+  ],
+  "文昌": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "1dbf8d63e134bb29",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    }
+  ],
+  "五指山": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "c4f0567e83d89faa",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    }
+  ],
+  "儋州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "c79810e1a63ea3fc",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    }
+  ],
+  "琼海": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "cfaa2f855a06f11f",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "沧州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "34d438167c7c567c",
+          "width": 750,
+          "height": 644
+        }
+      ]
+    }
+  ],
+  "保定": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "af2c5a3c6d9541d2",
+          "width": 1640,
+          "height": 1626
+        },
+        {
+          "id": "8af443acd176a7c3",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "a733646f18666c4e",
+          "width": 1640,
+          "height": 1626
+        }
+      ]
+    }
+  ],
+  "邯郸": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "c3879934232e6472",
+          "width": 750,
+          "height": 1131
+        }
+      ]
+    }
+  ],
+  "衡水": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "4ae5a7b39da33cb3",
+          "width": 750,
+          "height": 851
+        }
+      ]
+    }
+  ],
+  "廊坊": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "17bc0c26c377a1d3",
+          "width": 750,
+          "height": 1052
+        }
+      ]
+    }
+  ],
+  "石家庄": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "70e04a8e58f74e39",
+          "width": 750,
+          "height": 2055
+        }
+      ]
+    }
+  ],
+  "唐山": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "0e0a63bb4d6b4e59",
+          "width": 750,
+          "height": 1036
+        }
+      ]
+    }
+  ],
+  "安阳": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "6f53d9b57870f38a",
+          "width": 750,
+          "height": 460
+        }
+      ]
+    }
+  ],
+  "郑州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "6554c47baf7ea4db",
+          "width": 750,
+          "height": 736
+        }
+      ]
+    }
+  ],
+  "哈尔滨": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "b9d5caf6661b529c",
+          "width": 1004,
+          "height": 1784
+        },
+        {
+          "id": "8ed2ab12f87ef41e",
+          "width": 1004,
+          "height": 1784
+        },
+        {
+          "id": "f68f42e698be1bc9",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    }
+  ],
+  "十堰": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "151aa93cd80a6cd0",
+          "width": 750,
+          "height": 481
+        }
+      ]
+    }
+  ],
+  "宜昌": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "569da3d6901691bf",
+          "width": 750,
+          "height": 464
+        }
+      ]
+    }
+  ],
+  "襄阳": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "1deb6d945ad81dc6",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    }
+  ],
+  "常德": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "30d715da1ddf019b",
+          "width": 750,
+          "height": 460
+        }
+      ]
+    }
+  ],
+  "郴州": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "062e806d95b274ea",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    }
+  ],
+  "衡阳": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "7a063627a851f2f2",
+          "width": 750,
+          "height": 590
+        }
+      ]
+    }
+  ],
+  "湘潭": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "42f732251b7fbaf1",
+          "width": 750,
+          "height": 780
+        }
+      ]
+    }
+  ],
+  "永州": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "2b562f2f42aa225c",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    }
+  ],
+  "岳阳": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "46de3a3a6921b090",
+          "width": 750,
+          "height": 693
+        }
+      ]
+    }
+  ],
+  "长沙": [
+    {
+      "area": "开福区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "0497aaa1fd91836f",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    },
+    {
+      "area": "浏阳市",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "b1bcf465e8e6e084",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    },
+    {
+      "area": "望城区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "c26c8a66fe137185",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    },
+    {
+      "area": "雨花区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "d7994e9658dfdbe9",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    },
+    {
+      "area": "天心区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "a53a57dc78b68cd7",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    },
+    {
+      "area": "岳麓区",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "c9986da9ed10795a",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    },
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "9c071c52e86822b3",
+          "width": 1640,
+          "height": 1643
+        },
+        {
+          "id": "1a7dfb7532790142",
+          "width": 1640,
+          "height": 1646
+        }
+      ]
+    }
+  ],
+  "株洲": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "5bc64b437b4e7b76",
+          "width": 750,
+          "height": 758
+        }
+      ]
+    }
+  ],
+  "邵阳": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "7bdc6aeaa400124f",
+          "width": 750,
+          "height": 460
+        }
+      ]
+    }
+  ],
+  "吉林": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "b35ecc205677501e",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "长春": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "3f76d6f12b44f201",
+          "width": 1640,
+          "height": 1643
+        }
+      ]
+    }
+  ],
+  "南京": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "9a7999b07e2e3f56",
+          "width": 750,
+          "height": 2000
+        },
+        {
+          "id": "d5dbf9d959f735db",
+          "width": 750,
+          "height": 1656
+        }
+      ]
+    }
+  ],
+  "淮安": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "57038c1af65dc7cd",
+          "width": 750,
+          "height": 1148
+        }
+      ]
+    }
+  ],
+  "江阴": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "049be3fe1ebddb09",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "915b50d82c10f2be",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    }
+  ],
+  "连云港": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "ec4c5fe1685bdc9d",
+          "width": 750,
+          "height": 994
+        }
+      ]
+    }
+  ],
+  "南通": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "8f15404155cb9b82",
+          "width": 750,
+          "height": 1410
+        }
+      ]
+    }
+  ],
+  "苏州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "e04ca74dc8ec27cc",
+          "width": 750,
+          "height": 3397
+        },
+        {
+          "id": "e96e0bca4e239087",
+          "width": 750,
+          "height": 3015
+        }
+      ]
+    }
+  ],
+  "泰州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "9dfbc9c9ceee3239",
+          "width": 750,
+          "height": 1531
+        }
+      ]
+    }
+  ],
+  "无锡": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "1fca85d54355ee83",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "a3f4cb0b6eed961d",
+          "width": 1640,
+          "height": 1626
+        }
+      ]
+    }
+  ],
+  "徐州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "8b69eea7a63a03cb",
+          "width": 750,
+          "height": 1513
+        },
+        {
+          "id": "0e8c560f49bc0058",
+          "width": 750,
+          "height": 1676
+        }
+      ]
+    }
+  ],
+  "扬州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "cbb2ccfdbe03bf0a",
+          "width": 750,
+          "height": 790
+        }
+      ]
+    }
+  ],
+  "太仓": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "37c184a3fafcee48",
+          "width": 750,
+          "height": 613
+        }
+      ]
+    }
+  ],
+  "盐城": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "23bda827f338fdf8",
+          "width": 750,
+          "height": 2520
+        }
+      ]
+    }
+  ],
+  "赣州": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "c9001a4062263d3c",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "抚州": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "3ce518eb35ed985e",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "九江": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "6bba58573f28191a",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "南昌": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "7300ce6b64b825da",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "2f60f8108c6771ba",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    }
+  ],
+  "萍乡": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "1e5ebe0c2e515438",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "大连": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "60e1a21793a349bf",
+          "width": 750,
+          "height": 1558
+        }
+      ]
+    }
+  ],
+  "沈阳": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "a4cbacc7a57cdb3d",
+          "width": 1004,
+          "height": 1784
+        },
+        {
+          "id": "78d6811f9db86ee6",
+          "width": 1004,
+          "height": 1784
+        },
+        {
+          "id": "3e9b1f832fcfbdeb",
+          "width": 1004,
+          "height": 1789
+        },
+        {
+          "id": "c8a026ed067d1b24",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    }
+  ],
+  "抚顺": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "41eb6bc4c8cd0a63",
+          "width": 750,
+          "height": 601
+        }
+      ]
+    }
+  ],
+  "呼和浩特": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "4422df7b04b35370",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "包头": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "55bf9758de46c850",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    }
+  ],
+  "滨州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "4f8a40f872ef694b",
+          "width": 750,
+          "height": 736
+        }
+      ]
+    }
+  ],
+  "菏泽": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "7d0378d6fcd0ecf6",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    },
+    {
+      "area": "牡丹区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "7cd4ca833208d4eb",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    }
+  ],
+  "济南": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "69485948147d7e7c",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "34256afc56f67e78",
+          "width": 1640,
+          "height": 1643
+        }
+      ]
+    }
+  ],
+  "济宁": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "7b8e4f544a9b62ad",
+          "width": 750,
+          "height": 705
+        }
+      ]
+    }
+  ],
+  "聊城": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "a0296f25afca93e4",
+          "width": 750,
+          "height": 965
+        }
+      ]
+    }
+  ],
+  "临沂": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "84f6bc3614f42b59",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    },
+    {
+      "area": "兰山区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "d1aec391bb45c0a4",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "506f9a0c443c94e0",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "罗庄区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "317ebdefb28a00ce",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    }
+  ],
+  "青岛": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "a4503d275a62c710",
+          "width": 1004,
+          "height": 1784
+        },
+        {
+          "id": "aad54e3e7ab94b37",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    },
+    {
+      "area": "崂山区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "e997469ee2236750",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "平度市",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "72bdf782c391c3cd",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "市北区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "f7758a4409b7b1a6",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "市南区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "1c3513f3a0dc667b",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    }
+  ],
+  "泰安": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "8a58430dc781c776",
+          "width": 750,
+          "height": 1543
+        }
+      ]
+    }
+  ],
+  "威海": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "d0a8b4e33e5e7d04",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    }
+  ],
+  "烟台": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "50c2a62daa912eb3",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    },
+    {
+      "area": "高新区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "0bc095580aafe031",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "牟平区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "1d2ec7461fafd4e9",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "芝罘区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "904654c97fda5aeb",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    }
+  ],
+  "枣庄": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "4a9fdad65b54def1",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    }
+  ],
+  "淄博": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "ca7df61b213e4e15",
+          "width": 750,
+          "height": 727
+        }
+      ]
+    }
+  ],
+  "潍坊": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "f011baa2d66fa006",
+          "width": 1640,
+          "height": 1626
+        },
+        {
+          "id": "8b6871979baf5126",
+          "width": 1640,
+          "height": 1626
+        }
+      ]
+    }
+  ],
+  "日照": [
+    {
+      "area": "东港区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "75f5a6b9faba00bb",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "五莲县",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "b32ec53caf1d53ba",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    }
+  ],
+  "长治": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "32a13a561b36de2b",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    }
+  ],
+  "太原": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "4488d2af3652375c",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "榆林": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "9a7c65da7bf895f3",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    }
+  ],
+  "上海": [
+    {
+      "area": "宝山区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "1e3eb257c6ce9555",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "4207e966b08e5888",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "崇明区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "f46347dc9f1e475a",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "奉贤区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "cf92b3a190ef7c7b",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "虹口区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "a991092a961c1dd0",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "黄浦区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "e59f91be40678070",
+          "width": 1640,
+          "height": 1626
+        },
+        {
+          "id": "d6ac5fc933238e83",
+          "width": 1640,
+          "height": 1626
+        },
+        {
+          "id": "23a1bec39e01a079",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "嘉定区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "398ee996758e9890",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "金山区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "31512e09baaf9156",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "静安区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "42a7468f1c97dd9c",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "994764a03ad2a8ec",
+          "width": 1640,
+          "height": 1626
+        },
+        {
+          "id": "d5d8ad6fe1b60743",
+          "width": 1640,
+          "height": 1626
+        }
+      ]
+    },
+    {
+      "area": "跨区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "ea30e00bb541a477",
+          "width": 1640,
+          "height": 1626
+        }
+      ]
+    },
+    {
+      "area": "跨区学校",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "7cba141264c0fe39",
+          "width": 1640,
+          "height": 1626
+        }
+      ]
+    },
+    {
+      "area": "闵行区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "70ee9c6d9226e251",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "f9fdb46e5dda6094",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "浦东新区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "4fec43424a059136",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "85892d162f354e6f",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "856a39ccc3854f56",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "普陀区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "68a585a5b6911d95",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "053e13c228187837",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "1e012044cc76bac8",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "青浦区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "28944ead09100c99",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "松江区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "8b9685c03700d48e",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "徐汇区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "df6f19e48654940c",
+          "width": 1640,
+          "height": 1644
+        },
+        {
+          "id": "f885d3dd5080a35c",
+          "width": 1638,
+          "height": 1626
+        },
+        {
+          "id": "bfc886805d12a413",
+          "width": 1640,
+          "height": 1626
+        }
+      ]
+    },
+    {
+      "area": "杨浦区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "fca3ade8b3a91a3f",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    },
+    {
+      "area": "长宁区",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "a23dc93e2ba0869c",
+          "width": 1640,
+          "height": 1626
+        },
+        {
+          "id": "de91b307281f1878",
+          "width": 1640,
+          "height": 1626
+        }
+      ]
+    }
+  ],
+  "成都": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "43b6b6d4e75725e9",
+          "width": 750,
+          "height": 2447
+        }
+      ]
+    }
+  ],
+  "德阳": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "975a7769c7fa1504",
+          "width": 1640,
+          "height": 1644
+        }
+      ]
+    }
+  ],
+  "天津": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "3f1a03eaa1d2d02b",
+          "width": 750,
+          "height": 1121
+        }
+      ]
+    }
+  ],
+  "乌鲁木齐": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "4578b67735f283c3",
+          "width": 1640,
+          "height": 1655
+        },
+        {
+          "id": "55436e762ae5f461",
+          "width": 1640,
+          "height": 1655
+        },
+        {
+          "id": "321d2444e4954e90",
+          "width": 1640,
+          "height": 1643
+        },
+        {
+          "id": "f1c8558e14b19b7b",
+          "width": 1640,
+          "height": 1643
+        }
+      ]
+    }
+  ],
+  "开远": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "aa14ece46180afe1",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "昆明": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "4bd861ba83f1f0ce",
+          "width": 1004,
+          "height": 1789
+        }
+      ]
+    }
+  ],
+  "蒙自": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "78bc1cd0beeda249",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "曲靖": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "dc8879afb3b31d55",
+          "width": 750,
+          "height": 460
+        }
+      ]
+    }
+  ],
+  "绍兴": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "36be19b2420dfa5d",
+          "width": 750,
+          "height": 894
+        }
+      ]
+    }
+  ],
+  "湖州": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "a2ecae76084db949",
+          "width": 1004,
+          "height": 1784
+        }
+      ]
+    }
+  ],
+  "嘉兴": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "5e0c1f5b7929ed0d",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "宁波": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "4e4142ffbdef1954",
+          "width": 750,
+          "height": 1235
+        },
+        {
+          "id": "c587a9e1f96e0409",
+          "width": 750,
+          "height": 2317
+        }
+      ]
+    }
+  ],
+  "温州": [
+    {
+      "area": "",
+      "year": 2025,
+      "pages": [
+        {
+          "id": "9104d6d67aa6cb7c",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "杭州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "935a47c4168cec2d",
+          "width": 750,
+          "height": 2434
+        },
+        {
+          "id": "200f4c29ff90c060",
+          "width": 750,
+          "height": 3696
+        }
+      ]
+    }
+  ],
+  "金华": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "81f27b9308556353",
+          "width": 750,
+          "height": 2004
+        }
+      ]
+    }
+  ],
+  "丽水": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "3af6ba4bcbae4619",
+          "width": 1640,
+          "height": 1655
+        }
+      ]
+    }
+  ],
+  "台州": [
+    {
+      "area": "",
+      "year": 2026,
+      "pages": [
+        {
+          "id": "82e77b67d7eb7e00",
+          "width": 750,
+          "height": 879
+        }
+      ]
+    }
+  ]
+}

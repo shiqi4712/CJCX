@@ -1,0 +1,1049 @@
+diff --git a/.gitignore b/.gitignore
+index 6d6ab0a..7d7ae8f 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -8,3 +8,10 @@ npm-debug.log*
+ yarn-debug.log*
+ yarn-error.log*
+ tsconfig.tsbuildinfo
++*.log
++*.bundle
++local-*.csv
++local-*.txt
++*-preview.html
++*-preview.png
++artifacts/
+diff --git a/app/api/admin/students/import/route.ts b/app/api/admin/students/import/route.ts
+index 305d989..f43eb4a 100644
+--- a/app/api/admin/students/import/route.ts
++++ b/app/api/admin/students/import/route.ts
+@@ -1,7 +1,7 @@
+ import { NextResponse } from "next/server";
+ import { requireSession } from "@/lib/auth";
+ import { archiveUploadedFile } from "@/lib/blob-storage";
+-import { isSheetFile, parseSheetFile, toStudentRows } from "@/lib/sheets";
++import { isSheetFile, parseSheetFile, toStudentRows, validateStudentSheetRows } from "@/lib/sheets";
+ import { importStudents } from "@/lib/store";
+ import { importResponse } from "@/lib/import-response";
+ 
+@@ -25,12 +25,18 @@ export async function POST(request: Request) {
+     }
+ 
+     const parsedRows = await parseSheetFile(file);
++    const issues = validateStudentSheetRows(parsedRows);
++    if (issues.length > 0) {
++      const details = issues.slice(0, 20).map((issue) => `第${issue.row}行${issue.message}`).join("；");
++      const suffix = issues.length > 20 ? `；另有 ${issues.length - 20} 行未展示` : "";
++      return NextResponse.json({ message: `成绩表校验失败：${details}${suffix}` }, { status: 400 });
++    }
+     const rows = toStudentRows(parsedRows);
+     if (rows.length === 0) {
+       return NextResponse.json(
+         {
+           message:
+-            "表头为：学生姓名、成绩、老师姓名、班级类型、课线、战区、作业次数、视频次数、学生消息数。学生姓名和成绩必填；课线可填 Python、探月、小火箭、幼儿、低龄、高龄或 C++。低龄和高龄入口分别填低龄、高龄；英才班课线的班级类型请填写英才班。"
++            "表头为：学生姓名、成绩、老师姓名、班级类型、课线、战区、地区、作业次数、视频次数、学生消息数。学生姓名和成绩必填；地区选填，建议填写到城市。课线可填 Python、探月、小火箭、幼儿、低龄、高龄或 C++。低龄和高龄入口分别填低龄、高龄；英才班课线的班级类型请填写英才班。"
+         },
+         { status: 400 }
+       );
+diff --git a/app/api/query/route.ts b/app/api/query/route.ts
+index 3d8a30f..9deab9c 100644
+--- a/app/api/query/route.ts
++++ b/app/api/query/route.ts
+@@ -61,6 +61,7 @@ export async function POST(request: Request) {
+       overallScore: student.overallScore,
+       programType: student.programType,
+       courseLine: student.courseLine,
++      region: student.region,
+       admissionResult: student.admission,
+       recommendedClass: student.className,
+       admissionDetail: student.detail,
+diff --git a/app/course-plan/course-plan.css b/app/course-plan/course-plan.css
+index e771193..a4270da 100644
+--- a/app/course-plan/course-plan.css
++++ b/app/course-plan/course-plan.css
+@@ -2,6 +2,35 @@ body:has(.app-shell) {
+   background: #e9edf2;
+ }
+ 
++.app-shell .policy-consult-card {
++  margin: 24px 0;
++  padding: 24px;
++  border-radius: 20px;
++  background: #fff;
++  color: #263d38;
++  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
++}
++
++.app-shell .policy-consult-card h2 {
++  margin: 16px 0;
++  font-size: 22px;
++  line-height: 1.6;
++  overflow-wrap: anywhere;
++}
++
++.app-shell .policy-consult-card p,
++.app-shell .policy-region-note,
++.app-shell .policy-next-note {
++  font-size: 15px;
++  line-height: 1.9;
++  overflow-wrap: anywhere;
++}
++
++.app-shell .policy-region-note,
++.app-shell .policy-next-note {
++  color: #64736e;
++}
++
+ .app-shell,
+ .app-shell * {
+   box-sizing: border-box;
+@@ -142,6 +171,10 @@ body:has(.app-shell) {
+   margin-top: 12px;
+ }
+ 
++.app-shell .step-nav--policy {
++  grid-template-columns: repeat(4, minmax(0, 1fr));
++}
++
+ .app-shell .step-nav button {
+   display: flex;
+   min-width: 0;
+@@ -1676,3 +1709,69 @@ body:has(.app-shell) {
+   background: #8f3037;
+   box-shadow: 0 10px 24px rgba(111, 51, 48, 0.2);
+ }
++.app-shell .qd-policy { --qd-ink: #173d39; --qd-green: #226959; background: #f8f9f4; color: var(--qd-ink); padding: 20px 20px 0; }
++.qd-location { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #71837c; letter-spacing: .04em; }
++.qd-location span:first-child { display: flex; align-items: center; gap: 4px; color: #356856; font-weight: 700; }
++.qd-hero { position: relative; overflow: hidden; margin-top: 20px; padding: 26px 22px 0; border: 1px solid #dce7d9; border-radius: 6px 38px 6px 6px; background: #e9f0e1; }
++.qd-kicker { margin: 0 0 16px; color: #587750; letter-spacing: .18em; font-size: 11px; font-weight: 700; }
++.qd-hero h1 { position: relative; z-index: 1; font-size: clamp(25px, 6.8vw, 31px); line-height: 1.55; letter-spacing: -.055em; margin: 0; font-weight: 850; }
++.qd-hero h1 span { display: inline; color: #39753f; text-decoration: underline; text-decoration-color: #c3d9a6; text-decoration-thickness: 7px; text-underline-offset: -2px; }
++.qd-hero-copy { position: relative; z-index: 1; font-size: 12px; line-height: 1.9; color: #5e7465; margin: 16px 0 30px; max-width: 80%; }
++.qd-orbit { position: absolute; right: -34px; top: 99px; width: 133px; height: 133px; border: 1px solid #c8d9b8; border-radius: 50%; transform: rotate(-15deg); opacity: .55; display: grid; place-items: center; }
++.qd-orbit b { display: grid; place-content: center; width: 90px; height: 90px; border: 1px dashed #a9c58c; border-radius: 50%; font-size: 15px; text-align: center; letter-spacing: .1em; }
++.qd-orbit > span { position: absolute; font-size: 9px; background: #e9f0e1; padding: 3px; top: -7px; }
++.qd-orbit > span:last-child { top: auto; bottom: -7px; }
++.qd-hero-footer { position: relative; display: flex; gap: 7px; align-items: center; margin: 0 -22px; padding: 13px 17px; border-top: 1px solid #d4e1ca; background: #e2ecd8; font-size: 11px; color: #4b6c42; }
++.qd-section { padding: 32px 0 0; }
++.qd-section-label { color: #82927f; font-size: 10px; letter-spacing: .12em; margin-bottom: 10px; font-weight: 650; }
++.qd-policy h2 { font-size: 20px; line-height: 1.55; letter-spacing: -.03em; margin: 0; }
++.qd-intro { color: #738078; font-size: 12px; line-height: 1.85; margin: 9px 0 18px; }
++.qd-schools { border-top: 1px solid #dce3d9; }
++.qd-school { border-bottom: 1px solid #dce3d9; }
++.qd-school summary { list-style: none; display: flex; align-items: flex-start; gap: 12px; padding: 20px 0; cursor: pointer; }
++.qd-school summary::-webkit-details-marker { display: none; }
++.qd-school-number { font-family: Georgia, serif; font-size: 25px; line-height: 1; color: #b0bf9c; }
++.qd-school-title { display: flex; flex: 1; flex-direction: column; gap: 6px; }
++.qd-school-title strong { font-size: 17px; line-height: 1; }
++.qd-school-title small { align-self: flex-start; color: #627852; background: #edf0e5; font-size: 10px; padding: 4px 7px; border-radius: 3px; }
++.qd-school-title > span { font-size: 12px; color: #748079; }
++.qd-expand { font-size: 24px; color: #6b8565; line-height: 1; font-weight: 300; transition: transform .2s; }
++.qd-school[open] .qd-expand { transform: rotate(45deg); }
++.qd-school-detail { padding: 0 8px 19px 39px; }
++.qd-school-detail p { margin: 0 0 12px; color: #64736c; font-size: 12px; line-height: 1.9; }
++.qd-school-detail a { display: inline-flex; gap: 5px; align-items: center; font-size: 11px; color: #226959; text-decoration: underline; text-underline-offset: 3px; }
++.qd-source-note { color: #89918a; font-size: 10px; line-height: 1.8; margin: 13px 0 0; }
++.qd-insight { margin: 28px 0 0; background: #234d42; color: #f2f5e7; padding: 24px; border-radius: 4px 24px 4px 4px; }
++.qd-insight > span { font-size: 10px; color: #b3c49f; letter-spacing: .14em; }
++.qd-insight h2 { margin: 12px 0; font-size: 22px; }
++.qd-insight p { color: #c2d0bd; font-size: 12px; line-height: 1.9; margin: 0; }
++.qd-steps { list-style: none; margin: 0; padding: 0; }
++.qd-steps li { position: relative; display: flex; gap: 14px; padding: 0 0 23px; }
++.qd-steps li:not(:last-child)::before { content: ''; position: absolute; left: 13px; top: 29px; bottom: 3px; width: 1px; background: #dbe2d3; }
++.qd-steps li > span { display: grid; place-items: center; flex: 0 0 27px; height: 27px; font: italic 16px Georgia, serif; border: 1px solid #cedac2; border-radius: 50%; color: #59774b; }
++.qd-steps h3 { font-size: 14px; margin: 3px 0 6px; }
++.qd-steps p { font-size: 12px; line-height: 1.8; color: #7a847b; margin: 0; }
++.qd-next { border-top: 1px solid #dce3d9; padding: 25px 0; }
++.qd-next > span { font-size: 10px; letter-spacing: .1em; color: #82927f; }
++.qd-next h2 { margin-top: 12px; font-size: 25px; }
++.qd-next p { font-size: 12px; color: #68796b; line-height: 1.9; }
++.qd-next small { display: block; color: #92998e; font-size: 10px; line-height: 1.8; }
++.qd-actions { position: sticky; bottom: 0; display: flex; gap: 9px; padding: 13px 0 max(16px, env(safe-area-inset-bottom)); background: #f8f9f4f5; border-top: 1px solid #e2e7da; z-index: 5; }
++.qd-actions button { cursor: pointer; min-height: 49px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
++.qd-back { width: 45px; flex-shrink: 0; color: #426c58; border: 1px solid #d9e0d2; background: transparent; }
++.qd-primary { flex: 1; gap: 8px; background: #27684f; color: #fff; border: 0; font-size: 12px; font-weight: 700; box-shadow: 0 5px 12px #27684f20; }
++.qd-actions button:focus-visible, .qd-school summary:focus-visible { outline: 3px solid #9cb67a; outline-offset: 3px; }
++.qd-material-note { margin: 0 0 16px; padding: 11px 13px; background: #f0eddf; border-left: 2px solid #b7a66c; font-size: 10px; color: #857449; line-height: 1.8; }
++.qd-school--material { padding: 21px 0 0; }
++.qd-school-heading { display: flex; gap: 12px; }
++.qd-topics { display: flex; flex-wrap: wrap; gap: 6px; margin: 17px 0 11px; }
++.qd-topics span { border: 1px solid #d7e2d0; background: #eef3e7; color: #426c49; border-radius: 4px; padding: 5px 8px; font-size: 11px; }
++.qd-practice { color: #6f7e72; font-size: 12px; line-height: 1.9; margin: 0 0 11px; }
++.qd-connection { color: #2d6650; font-size: 11px; font-weight: 650; line-height: 1.8; margin: 0 0 13px; }
++.qd-official summary { justify-content: space-between; align-items: center; border-top: 1px dashed #dce3d9; padding: 12px 0; color: #7b8879; font-size: 10px; }
++.qd-official .qd-expand { font-size: 19px; }
++.qd-official .qd-school-detail { padding: 0 0 17px; }
++.qd-official[open] .qd-expand { transform: rotate(45deg); }
++.qd-class-bridge { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 17px 0; color: #e7edce; font-size: 10px; font-weight: 650; }
++.qd-class-bridge svg { flex-shrink: 0; color: #a6be91; }
++.qd-insight > small { display: block; padding-top: 12px; border-top: 1px solid #ffffff20; color: #b3c4af; font-size: 10px; line-height: 1.8; }
+diff --git a/app/demo/no-local-policy/page.tsx b/app/demo/no-local-policy/page.tsx
+new file mode 100644
+index 0000000..04f0cf2
+--- /dev/null
++++ b/app/demo/no-local-policy/page.tsx
+@@ -0,0 +1,8 @@
++import { CoursePlanViewer } from "@/components/CoursePlanViewer";
++import "../../course-plan/course-plan.css";
++
++export const metadata = { title: "暂无当地政策资料 · 页面预览" };
++
++export default function NoLocalPolicyDemo() {
++  return <CoursePlanViewer initialPayload={{ student: "示例学员", score: "A+", courseLine: "python", targetClass: "英才班", region: "示例地区", showPrice: true }} />;
++}
+diff --git a/app/demo/qingdao-policy/page.tsx b/app/demo/qingdao-policy/page.tsx
+new file mode 100644
+index 0000000..ef1faaf
+--- /dev/null
++++ b/app/demo/qingdao-policy/page.tsx
+@@ -0,0 +1,8 @@
++import { CoursePlanViewer } from "@/components/CoursePlanViewer";
++import "../../course-plan/course-plan.css";
++
++export const metadata = { title: "青岛科技特长成长路径 · 页面预览" };
++
++export default function QingdaoPolicyDemo() {
++  return <CoursePlanViewer initialPayload={{ student: "示例学员", score: "A+", courseLine: "python", targetClass: "英才班", region: "山东省青岛市", showPrice: true }} />;
++}
+diff --git a/components/AdmissionResult.tsx b/components/AdmissionResult.tsx
+index ef57aa8..a3dd4d6 100644
+--- a/components/AdmissionResult.tsx
++++ b/components/AdmissionResult.tsx
+@@ -15,6 +15,7 @@ import { getAbilityRankByOverallScore } from "@/lib/result-scoring";
+ 
+ export type QueryResult = {
+   entry?: string;
++  region?: string;
+   studentId: string;
+   studentName: string;
+   score: string;
+@@ -115,6 +116,7 @@ export function AdmissionResult({ result }: { result: QueryResult }) {
+   const performanceRatings = buildPerformanceRatings(result);
+   const planPayload: CoursePlanPayload = {
+     entry: result.entry,
++    region: result.region,
+     studentId: result.studentId,
+     student: result.studentName,
+     score: result.score,
+@@ -242,9 +244,9 @@ export function AdmissionResult({ result }: { result: QueryResult }) {
+             <Link
+               className="course-plan-button"
+               href={`/course-plan#p=${encodePlanPayload(planPayload)}`}
+-              aria-label={`查看${result.studentName}专属学习规划`}
++              aria-label={`查看${result.studentName}${programType === "英才特训营" ? "当地政策与培养规划" : "专属学习规划"}`}
+             >
+-              <span>查看专属学习规划</span>
++              <span>{programType === "英才特训营" ? "查看政策与培养规划" : "查看专属学习规划"}</span>
+               <ArrowRight aria-hidden="true" size={17} strokeWidth={2.4} />
+             </Link>
+           </>
+diff --git a/components/BackendConsole.tsx b/components/BackendConsole.tsx
+index 459ecc4..5a3e74e 100644
+--- a/components/BackendConsole.tsx
++++ b/components/BackendConsole.tsx
+@@ -31,6 +31,7 @@ type Overview = {
+     programType: string;
+     courseLine: CoursePlanLineId;
+     warZone: string;
++    region: string;
+     className: string;
+     admission: string;
+     queried: boolean;
+@@ -285,7 +286,7 @@ function Dashboard({
+         .finally(() => { if (!controller.signal.aborted) setStudentLoading(false); });
+     }, 250);
+     return () => { window.clearTimeout(timer); controller.abort(); };
+-  }, [studentPage, normalizedStudentSearch, studentWarZone, overview, listRevision]);
++  }, [studentPage, normalizedStudentSearch, studentWarZone, listRevision]);
+ 
+   useEffect(() => {
+     if (!isAdmin) return;
+@@ -300,7 +301,7 @@ function Dashboard({
+       }).catch((error) => { if (!controller.signal.aborted) setTeacherError(error.message); })
+       .finally(() => { if (!controller.signal.aborted) setTeacherLoading(false); });
+     return () => controller.abort();
+-  }, [teacherPage, isAdmin, overview, listRevision]);
++  }, [teacherPage, isAdmin, listRevision]);
+ 
+   const refreshPendingReviewLogs = useCallback(async (page: number) => {
+     setPendingReviewLoading(true);
+@@ -372,6 +373,7 @@ function Dashboard({
+       const message = `${label}上传并导入成功：新增 ${data.importedCount} 条，更新 ${data.updatedCount ?? 0} 条${data.archiveWarning ? `；${data.archiveWarning}` : ""}`;
+       setUpload({ endpoint, phase: "success", percent: 100, message });
+       if (input) input.value = "";
++      setListRevision((value) => value + 1);
+       await refreshOverview();
+     } catch (error) {
+       setUpload({ endpoint, phase: "error", percent: null, message: error instanceof Error ? error.message : "导入失败，请重试。" });
+@@ -392,6 +394,7 @@ function Dashboard({
+       return;
+       }
+       setStatus("操作成功");
++      setListRevision((value) => value + 1);
+       await refreshOverview();
+       if (method === "DELETE" && endpoint.startsWith("/api/admin/students/")) {
+         await refreshPendingReviewLogs(pendingReviewPage);
+@@ -569,6 +572,7 @@ function Dashboard({
+       "班级类型",
+       "课线",
+       "战区",
++      "地区",
+       "老师",
+       "查询状态",
+       "查询次数",
+@@ -586,6 +590,7 @@ function Dashboard({
+       student.className,
+       COURSE_PLAN_LINES[normalizeCoursePlanLine(student.courseLine)].name,
+       student.warZone,
++      student.region ?? "",
+       student.teacherName,
+       student.queried ? "已查询" : "未查询",
+       String(student.queryCount),
+@@ -723,7 +728,7 @@ function Dashboard({
+           <section className="tool-panel">
+             <h3>学生成绩信息</h3>
+             <p>
+-              支持 .xlsx 或 .csv，表头为：学生姓名、成绩、老师姓名、班级类型、课线、战区、作业次数、视频次数、学生消息数。课线填写 Python、探月、小火箭、幼儿、低龄、高龄或 C++；B 端低龄与高龄入口分别填低龄、高龄，原幼儿及 Python 英才班入口仍填幼儿、Python。英才班课线的班级类型填写英才班，B 端 C++ 填写科特班。综合得分由系统自动生成；旧表未填写课线时默认使用探月。
++              支持 .xlsx 或 .csv，表头为：学生姓名、成绩、老师姓名、班级类型、课线、战区、地区、作业次数、视频次数、学生消息数。地区选填，建议填到城市，如“广东省深圳市”，与战区独立；缺少地区时展示通用政策咨询说明。旧表没有地区列时保留已有地区；地区单元格留空则清空已有地区。课线填写 Python、探月、小火箭、幼儿、低龄、高龄或 C++；B 端低龄与高龄入口分别填低龄、高龄，原幼儿及 Python 英才班入口仍填幼儿、Python。英才班课线的班级类型填写英才班，B 端 C++ 填写科特班。综合得分由系统自动生成；旧表未填写课线时默认使用探月。
+             </p>
+             <input ref={studentImportRef} type="file" accept=".xlsx,.csv" disabled={uploadBusy} />
+             <button disabled={uploadBusy} onClick={() => uploadFile("/api/admin/students/import", studentImportRef.current, "学生成绩")}>
+@@ -1030,6 +1035,7 @@ function Dashboard({
+                 <th>班级类型</th>
+                 <th>课线</th>
+                 <th>战区</th>
++                <th>地区</th>
+                 <th>老师</th>
+                 <th>上课时间</th>
+                 <th>作业</th>
+@@ -1042,7 +1048,7 @@ function Dashboard({
+               </tr>
+             </thead>
+             <tbody>
+-              {studentLoading || studentError ? <tr><td colSpan={15}>
++              {studentLoading || studentError ? <tr><td colSpan={16}>
+                 {studentError || "正在加载学生名单..."}
+                 {studentError ? <button onClick={() => setListRevision((value) => value + 1)}>重试</button> : null}
+               </td></tr> : visibleStudentRows.map((student) => (
+@@ -1053,6 +1059,7 @@ function Dashboard({
+                   <td>{student.className}</td>
+                   <td>{COURSE_PLAN_LINES[normalizeCoursePlanLine(student.courseLine)].name}</td>
+                   <td>{student.warZone || "-"}</td>
++                  <td>{student.region || "未填写"}</td>
+                   <td>{student.teacherName}</td>
+                   <td>{student.preferredCourseTime ?? "-"}</td>
+                   <td>{student.homeworkLessonCount}</td>
+diff --git a/components/CoursePlanViewer.tsx b/components/CoursePlanViewer.tsx
+index c487b31..89ea0cf 100644
+--- a/components/CoursePlanViewer.tsx
++++ b/components/CoursePlanViewer.tsx
+@@ -3,6 +3,7 @@
+ import { useEffect, useMemo, useRef, useState } from "react";
+ import { createPortal } from "react-dom";
+ import { queryEntryPath, queryResultPath } from "@/lib/query-scope";
++import { QingdaoPolicy } from "@/components/QingdaoPolicy";
+ import {
+   ArrowLeft,
+   ArrowRight,
+@@ -28,8 +29,9 @@ import {
+ 
+ const AVAILABLE_CLASS_DAYS = ["星期一", "星期四", "星期五", "星期六", "星期日"];
+ const AVAILABLE_CLASS_TIMES = ["14:00–15:00", "15:00–16:00", "16:00–17:00", "17:00–18:00", "18:00–19:00", "19:00–20:00", "20:00–21:00"];
+-type ViewId = "roadmap" | "consensus" | "seat";
++type ViewId = "policy" | "roadmap" | "consensus" | "seat";
+ const VIEWS: Array<{ id: ViewId; label: string; icon: typeof Compass }> = [
++  { id: "policy", label: "政策", icon: Compass },
+   { id: "roadmap", label: "规划", icon: Compass },
+   { id: "consensus", label: "共识", icon: HeartHandshake },
+   { id: "seat", label: "学位", icon: GraduationCap }
+@@ -166,7 +168,7 @@ function toStoredCourseTime(day: string, time: string) {
+   return `${day.replace(/^星期/, "周")} ${time.replace(/–/g, "-")}`;
+ }
+ 
+-function AppHeader({ view, student, onNavigate, onLogout }: { view: ViewId; student: string; onNavigate: (view: ViewId) => void; onLogout: () => void }) {
++function AppHeader({ view, student, showPolicy, onNavigate, onLogout }: { view: ViewId; student: string; showPolicy: boolean; onNavigate: (view: ViewId) => void; onLogout: () => void }) {
+   const activeIndex = VIEW_INDEX[view];
+   return (
+     <header className={`sticky-header ${view === "seat" ? "sticky-header--seat" : ""}`}>
+@@ -174,11 +176,11 @@ function AppHeader({ view, student, onNavigate, onLogout }: { view: ViewId; stud
+         <div className="student-lockup"><div className="student-avatar">{student.slice(-1)}</div><div><p>{student}家长</p></div></div>
+         <button className="icon-button" type="button" onClick={onLogout} aria-label="退出报告" title="退出报告"><LogOut size={18} /></button>
+       </div>
+-      <nav className="step-nav" aria-label="报告章节">
+-        {VIEWS.map((item, index) => {
++      <nav className={`step-nav${showPolicy ? " step-nav--policy" : ""}`} aria-label="报告章节">
++        {VIEWS.filter((item) => showPolicy || item.id !== "policy").map((item) => {
+           const Icon = item.icon;
+           const isActive = view === item.id;
+-          return <button key={item.id} type="button" className={isActive ? "is-active" : index < activeIndex ? "is-complete" : ""} onClick={() => onNavigate(item.id)} aria-current={isActive ? "page" : undefined}><span className="step-nav__icon">{index < activeIndex ? <Check size={14} /> : <Icon size={15} />}</span><span>{item.label}</span></button>;
++          return <button key={item.id} type="button" className={isActive ? "is-active" : VIEW_INDEX[item.id] < activeIndex ? "is-complete" : ""} onClick={() => onNavigate(item.id)} aria-current={isActive ? "page" : undefined}><span className="step-nav__icon">{VIEW_INDEX[item.id] < activeIndex ? <Check size={14} /> : <Icon size={15} />}</span><span>{item.label}</span></button>;
+         })}
+       </nav>
+     </header>
+@@ -330,11 +332,39 @@ function SeatView({ payload, onBack, onReturnToQuery, onSaved }: { payload: Cour
+   );
+ }
+ 
+-export function CoursePlanViewer() {
+-  const [payload, setPayload] = useState<CoursePlanPayload>({ student: "学生", courseLine: "moon" });
+-  const [view, setView] = useState<ViewId>("roadmap");
++export function PolicyView({ payload, onBack, onNext }: { payload: CoursePlanPayload; onBack: () => void; onNext: () => void }) {
++  const region = payload.region?.trim();
++  if (region?.includes("青岛")) return <QingdaoPolicy student={payload.student || "孩子"} onBack={onBack} onNext={onNext} />;
++  return (
++    <section className="page policy-page page--with-action">
++      <div className="page-heading page-heading--stacked">
++        <p className="eyebrow">科技特长成长路径</p>
++        <h1>{region ? `${region}政策咨询` : "了解科技特长升学路径"}</h1>
++        <p>{payload.student}的英才班学习与科技特长成长方向</p>
++      </div>
++      {region ? <p className="policy-region-note">归属地区：{region}。当地具体政策资料待补充，建议联系老师核实适用学段与最新要求。</p> : null}
++      <article className="policy-consult-card">
++        <Compass size={28} aria-hidden="true" />
++        <h2>编程特长可助力科技特长生升学，为孩子开辟多元升学路径！</h2>
++        <p>各地政策差异较大且动态调整，为了给您提供最准确、最贴合本地实际的升学规划建议，建议联系老师一对一咨询，帮孩子量身规划升学路径！</p>
++      </article>
++      <p className="policy-next-note">英才班学习可围绕编程基础、科创实践与作品表达积累能力，为探索科技特长方向做准备。英才班是课程班型，不代表学校科技特长生资格或升学录取承诺。</p>
++      <p className="policy-next-note">接下来，查看编程猫为孩子准备的专属六个月培养规划。</p>
++      <BottomAction label="查看六个月培养规划" icon={ArrowRight} onClick={onNext} secondaryAction={onBack} />
++    </section>
++  );
++}
++
++export function CoursePlanViewer({ initialPayload }: { initialPayload?: CoursePlanPayload } = {}) {
++  const [payload, setPayload] = useState<CoursePlanPayload>(initialPayload ?? { student: "学生", courseLine: "moon" });
++  const [view, setView] = useState<ViewId>(isYingcaiClass(initialPayload?.targetClass) ? "policy" : "roadmap");
+   const [confirmedCourseTime, setConfirmedCourseTime] = useState<string | null>(null);
+-  useEffect(() => { setPayload(readPayloadFromLocation()); }, []);
++  const showPolicy = isYingcaiClass(payload.targetClass);
++  useEffect(() => {
++    const loaded = initialPayload ?? readPayloadFromLocation();
++    setPayload(loaded);
++    setView(isYingcaiClass(loaded.targetClass) ? "policy" : "roadmap");
++  }, [initialPayload]);
+   useEffect(() => { document.title = `${payload.student || "学生"}编程学习方案`; }, [payload.student]);
+   function navigate(nextView: ViewId) { setView(nextView); window.scrollTo({ top: 0, behavior: "smooth" }); }
+   function returnToResult() {
+@@ -344,8 +374,8 @@ export function CoursePlanViewer() {
+   function handleSaved(courseTime: string) { setPayload((current) => ({ ...current, preferredCourseTime: courseTime })); setConfirmedCourseTime(courseTime); }
+   return (
+     <main className={`app-shell ${view === "seat" ? "app-shell--seat" : ""}`}>
+-      <AppHeader view={view} student={payload.student || "学生"} onNavigate={navigate} onLogout={() => { window.location.href = queryEntryPath(payload.entry); }} />
+-      <div key={view} className="page-enter">{view === "roadmap" ? <RoadmapView payload={payload} onBack={returnToResult} onNext={() => navigate("consensus")} /> : null}{view === "consensus" ? <ConsensusView onNext={() => navigate("seat")} /> : null}{view === "seat" ? <SeatView payload={payload} onBack={() => navigate("consensus")} onReturnToQuery={() => { window.location.href = queryEntryPath(payload.entry); }} onSaved={handleSaved} /> : null}</div>
++      <AppHeader view={view} student={payload.student || "学生"} showPolicy={showPolicy} onNavigate={navigate} onLogout={() => { window.location.href = queryEntryPath(payload.entry); }} />
++      <div key={view} className="page-enter">{view === "policy" ? <PolicyView payload={payload} onBack={returnToResult} onNext={() => navigate("roadmap")} /> : null}{view === "roadmap" ? <RoadmapView payload={payload} onBack={showPolicy ? () => navigate("policy") : returnToResult} onNext={() => navigate("consensus")} /> : null}{view === "consensus" ? <ConsensusView onNext={() => navigate("seat")} /> : null}{view === "seat" ? <SeatView payload={payload} onBack={() => navigate("consensus")} onReturnToQuery={() => { window.location.href = queryEntryPath(payload.entry); }} onSaved={handleSaved} /> : null}</div>
+       {confirmedCourseTime ? <SeatSuccessDialog student={payload.student || "孩子"} courseTime={confirmedCourseTime} onClose={() => setConfirmedCourseTime(null)} /> : null}
+     </main>
+   );
+diff --git a/components/QingdaoPolicy.tsx b/components/QingdaoPolicy.tsx
+new file mode 100644
+index 0000000..d5445c4
+--- /dev/null
++++ b/components/QingdaoPolicy.tsx
+@@ -0,0 +1,57 @@
++"use client";
++
++import { ArrowLeft, ArrowRight, ExternalLink, MapPin, Sparkles } from "lucide-react";
++
++const schools = [
++  { name: "青岛二中", tag: "信息学与人工智能", text: "从编程算法，到人工智能探索", topics: ["信息学奥赛（NOI）", "人工智能", "量子信息"], practice: "资料提及 C++ 编程、算法与组合数学，以及科技问题论述。", connection: "编程关联：算法思维、数学基础与科技表达。", detail: "2026年自主招生方案设置国防科技育英班。报考范围、应届生要求与选拔安排，请以学校当年方案为准。", source: "10556675" },
++  { name: "青岛三十九中", tag: "海洋科技与机器人", text: "用编程理解海洋，驱动真实项目", topics: ["水下机器人", "卫星遥感应用", "3D生物打印"], practice: "资料提及水下机器人目标识别、遥感图像数据分析，以及海洋科技作品。", connection: "编程关联：机器人控制、数据分析与项目实践。", detail: "2026年自主招生方案面向符合条件的初中毕业生，关注学生综合素质与创新潜质。具体报名条件和选拔方式，请查看官方方案。", source: "10556681" },
++  { name: "青岛五十八中", tag: "机器人与智慧城市", text: "把代码变成能运行的创新方案", topics: ["FRC机器人", "无人机集群算法", "智慧城市"], practice: "资料提及机器人自动投篮系统调试，以及未来社区物联网系统设计。", connection: "编程关联：自动控制、算法应用与系统设计。", detail: "2026年方案包含自招班、生命科学实验班与强基班等培养方向，综合测试关注科学素养、科学思维和实践创新等能力。不同班型要求有所区别。", source: "10556778" }
++];
++
++export function QingdaoPolicy({ student, onBack, onNext }: { student: string; onBack: () => void; onNext: () => void }) {
++  return (
++    <section className="qd-policy">
++      <div className="qd-location"><span><MapPin size={14} /> 山东 · 青岛</span><span>2026 政策参考</span></div>
++      <header className="qd-hero">
++        <p className="qd-kicker">英才班培养 · 科技特长方向</p>
++        <h1>从英才班出发<br />积累孩子的<span>科创竞争力</span></h1>
++        <p className="qd-hero-copy">为{student}连接当下学习与科特方向，<br />从编程基础，走向项目实践与创新表达。</p>
++        <div className="qd-orbit" aria-hidden="true"><span>探索</span><b>科创<br />成长力</b><span>创造</span></div>
++        <div className="qd-hero-footer"><Sparkles size={15} /> 从兴趣出发，把能力一步步积累起来</div>
++      </header>
++
++      <section className="qd-section">
++        <div className="qd-section-label">01 / 看见本地机会</div>
++        <h2>编程与科创，可以走向哪些方向？</h2>
++        <p className="qd-intro">从本地学校资料中，看看编程能力如何与信息学、机器人和科技创新相连接。</p>
++        <p className="qd-material-note">历史资料摘读 · 以下方向提炼自青岛升学参考资料，含2023、2024年信息，具体项目与要求需按当年官方公告核实。</p>
++        <div className="qd-schools">
++          {schools.map((school, index) => <article className="qd-school qd-school--material" key={school.name}>
++            <div className="qd-school-heading"><span className="qd-school-number">0{index + 1}</span><div className="qd-school-title"><strong>{school.name}</strong><small>{school.tag}</small><span>{school.text}</span></div></div>
++            <div className="qd-topics">{school.topics.map((topic) => <span key={topic}>{topic}</span>)}</div>
++            <p className="qd-practice">{school.practice}</p>
++            <p className="qd-connection">{school.connection}</p>
++            <details className="qd-official"><summary>查看2026年官方方案参考 <span className="qd-expand" aria-hidden="true">+</span></summary><div className="qd-school-detail"><p>{school.detail}</p><a href={`https://www.qingdao.gov.cn/ywdt/zwzl/gkzs/gzjdygzxxzs/202604/t20260410_${school.source}.shtml`} target="_blank" rel="noreferrer">打开官方招生方案 <ExternalLink size={13} /></a></div></details>
++          </article>)}
++        </div>
++        <p className="qd-source-note">科创方向与实践示例来源于历史升学参考资料；“编程关联”为学习解读，不代表招生条件。展开部分另列2026年官方方案参考，两者不作等同。2027年及以后请以当年公告为准。</p>
++      </section>
++
++      <aside className="qd-insight"><span>英才班与科特方向的连接</span><h2>英才班的学习，<br />如何为科特方向做准备？</h2><p>信息学、机器人与科技创新，涉及编程、逻辑和实践能力。英才班的培养规划，可以围绕这些能力安排学习目标，让兴趣逐步转化为项目经验与作品积累。</p><div className="qd-class-bridge"><span>英才班学习</span><ArrowRight size={14} /><span>科创能力积累</span><ArrowRight size={14} /><span>探索科特方向</span></div><small>这是培养方向的衔接建议。英才班属于课程班型，不是学校认定的科技特长生资格，也不承诺升学录取。</small></aside>
++
++      <section className="qd-section qd-prepare">
++        <div className="qd-section-label">02 / 从现在开始准备</div>
++        <h2>英才班培养，落到三个能力目标</h2>
++        <p className="qd-intro">以下为学习建议，并非学校招生条件。</p>
++        <ol className="qd-steps">
++          <li><span>1</span><div><h3>打牢编程与逻辑基础</h3><p>理解知识、主动思考，建立持续学习的习惯。</p></div></li>
++          <li><span>2</span><div><h3>完成属于自己的项目</h3><p>把想法变成作品，练习解决真实问题。</p></div></li>
++          <li><span>3</span><div><h3>学会展示与复盘</h3><p>讲清创作过程，记录作品与每一次进步。</p></div></li>
++        </ol>
++      </section>
++
++      <section className="qd-next"><span>03 / 孩子的下一步</span><h2>科特方向有目标，<br />英才培养有规划。</h2><p>查看编程猫为孩子准备的英才班六个月培养规划，<br />把编程、实践与表达目标落实到每一个阶段。</p><small>具体升学资格与路径，建议结合孩子学段联系老师一对一咨询。课程录取结果不代表取得学校招生资格。</small></section>
++      <div className="qd-actions"><button className="qd-back" onClick={onBack} type="button" aria-label="返回录取结果"><ArrowLeft size={19} /></button><button className="qd-primary" type="button" onClick={onNext}>查看孩子的6个月培养规划 <ArrowRight size={17} /></button></div>
++    </section>
++  );
++}
+diff --git a/components/ResultLookup.tsx b/components/ResultLookup.tsx
+index 107fde8..a5b6b60 100644
+--- a/components/ResultLookup.tsx
++++ b/components/ResultLookup.tsx
+@@ -32,29 +32,6 @@ export function ResultLookup() {
+       setLoading(true);
+       setMessage("正在查询...");
+ 
+-      const statusResponse = await fetch("/api/query/status", {
+-        cache: "no-store",
+-        signal: controller.signal
+-      }).catch(() => null);
+-      const releaseState = statusResponse?.ok
+-        ? ((await statusResponse.json().catch(() => null)) as { open?: boolean } | null)
+-        : null;
+-
+-      if (releaseState?.open === false) {
+-        void fetch("/api/query", {
+-          method: "POST",
+-          headers: { "Content-Type": "application/json" },
+-          body: JSON.stringify({ studentName, entry }),
+-          cache: "no-store"
+-        }).catch(() => null);
+-        window.clearTimeout(requestTimer);
+-        if (cancelled) return;
+-        setResult(null);
+-        setLoading(false);
+-        setMessage(REVIEW_MESSAGE);
+-        return;
+-      }
+-
+       const response = await fetch("/api/query", {
+         method: "POST",
+         headers: { "Content-Type": "application/json" },
+diff --git a/database/migrations/001-performance-indexes.sql b/database/migrations/001-performance-indexes.sql
+new file mode 100644
+index 0000000..8a5eb0d
+--- /dev/null
++++ b/database/migrations/001-performance-indexes.sql
+@@ -0,0 +1,4 @@
++-- Apply once on an existing production database.
++-- PostgreSQL syntax; MySQL deployments use the equivalent index statement in lib/database.ts.
++CREATE INDEX IF NOT EXISTS students_scope_query_idx
++  ON students(normalized_name, published, course_line, program_type, created_at);
+diff --git a/database/migrations/README.md b/database/migrations/README.md
+new file mode 100644
+index 0000000..ab36440
+--- /dev/null
++++ b/database/migrations/README.md
+@@ -0,0 +1,5 @@
++# Database migrations
++
++Run migration files once during deployment, before restarting the application.
++
++The application still keeps its compatibility checks for older installations, but new indexes should be applied during deployment instead of waiting for the first user request. Back up the production database before applying a migration.
+diff --git a/database/schema.sql b/database/schema.sql
+index 6684b58..770162b 100644
+--- a/database/schema.sql
++++ b/database/schema.sql
+@@ -36,3 +36,7 @@ CREATE TABLE query_logs (
+   result_status varchar(20) NOT NULL CHECK (result_status IN ('success', 'not_found')),
+   queried_at timestamptz NOT NULL DEFAULT now()
+ );
++
++-- Query performance indexes. Existing deployments can apply these with the migration script.
++CREATE INDEX IF NOT EXISTS students_scope_query_idx
++  ON students(normalized_name, published, course_line, program_type, created_at);
+diff --git a/lib/course-plan-config.ts b/lib/course-plan-config.ts
+index e6f5623..6aa7b16 100644
+--- a/lib/course-plan-config.ts
++++ b/lib/course-plan-config.ts
+@@ -5,6 +5,7 @@ export const DEFAULT_COURSE_PLAN_LINE: CoursePlanLineId = "moon";
+ 
+ export type CoursePlanPayload = {
+   entry?: string;
++  region?: string;
+   studentId?: string;
+   student: string;
+   score?: string;
+diff --git a/lib/database.ts b/lib/database.ts
+index 6c3ebeb..83f7c63 100644
+--- a/lib/database.ts
++++ b/lib/database.ts
+@@ -175,6 +175,7 @@ async function initializePostgresSchema(sql: SqlClient) {
+   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS course_line varchar(20) NOT NULL DEFAULT 'moon'");
+   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS overall_score varchar(30)");
+   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS war_zone varchar(50)");
++  await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS region varchar(100)");
+   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS homework_lesson_count integer NOT NULL DEFAULT 0");
+   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS video_count integer NOT NULL DEFAULT 0");
+   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS message_count integer NOT NULL DEFAULT 0");
+@@ -224,6 +225,7 @@ async function initializePostgresSchema(sql: SqlClient) {
+   await sql.query("DROP INDEX IF EXISTS students_scoped_identity");
+   await sql.query("ALTER TABLE students DROP CONSTRAINT IF EXISTS students_normalized_name_teacher_name_key");
+   await sql.query("CREATE INDEX IF NOT EXISTS students_query_idx ON students(normalized_name, published, created_at)");
++  await sql.query("CREATE INDEX IF NOT EXISTS students_scope_query_idx ON students(normalized_name, published, course_line, program_type, created_at)");
+   await sql.query("CREATE INDEX IF NOT EXISTS students_overview_time_idx ON students(created_at DESC)");
+   await sql.query("CREATE INDEX IF NOT EXISTS students_import_idx ON students(normalized_name, course_line, class_name, teacher_name)");
+   await sql.query("CREATE INDEX IF NOT EXISTS students_teacher_idx ON students(teacher_name)");
+@@ -283,6 +285,7 @@ async function initializeMySqlSchema(sql: SqlClient) {
+   await addMySqlColumnIfMissing(sql, "students", "course_line", "varchar(20) NOT NULL DEFAULT 'moon'");
+   await addMySqlColumnIfMissing(sql, "students", "overall_score", "varchar(30)");
+   await addMySqlColumnIfMissing(sql, "students", "war_zone", "varchar(50)");
++  await addMySqlColumnIfMissing(sql, "students", "region", "varchar(100)");
+   await addMySqlColumnIfMissing(sql, "students", "homework_lesson_count", "int NOT NULL DEFAULT 0");
+   await addMySqlColumnIfMissing(sql, "students", "video_count", "int NOT NULL DEFAULT 0");
+   await addMySqlColumnIfMissing(sql, "students", "message_count", "int NOT NULL DEFAULT 0");
+@@ -338,6 +341,7 @@ async function initializeMySqlSchema(sql: SqlClient) {
+   const legacyIndex = await sql.query("SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='students' AND INDEX_NAME='students_unique_name_teacher' LIMIT 1");
+   if (legacyIndex.length) await sql.query("ALTER TABLE students DROP INDEX students_unique_name_teacher");
+   await createMySqlIndexIfMissing(sql, "students", "students_query_idx", "normalized_name, published, created_at");
++  await createMySqlIndexIfMissing(sql, "students", "students_scope_query_idx", "normalized_name, published, course_line, program_type, created_at");
+   await createMySqlIndexIfMissing(sql, "students", "students_overview_time_idx", "created_at");
+   await createMySqlIndexIfMissing(sql, "students", "students_import_idx", "normalized_name, course_line, class_name, teacher_name");
+   await createMySqlIndexIfMissing(sql, "students", "students_teacher_idx", "teacher_name");
+diff --git a/lib/query-scope.ts b/lib/query-scope.ts
+index 4c2046b..7eb5b3d 100644
+--- a/lib/query-scope.ts
++++ b/lib/query-scope.ts
+@@ -30,6 +30,17 @@ export function matchesQueryScope(student: { courseLine: string; className: stri
+     (scope.yingcai === undefined || isYingcaiClass(student.programType ?? student.className) === scope.yingcai));
+ }
+ 
++export function buildQueryScopeSql(scope: QueryScope | undefined, startIndex = 1) {
++  if (!scope) return { clauses: [], values: [] as unknown[] };
++  const clauses = [`course_line = $${startIndex}`];
++  const values: unknown[] = [scope.courseLine];
++  if (scope.yingcai !== undefined) {
++    const expression = "(LOWER(COALESCE(program_type, '')) LIKE '%英才%' OR LOWER(COALESCE(class_name, '')) LIKE '%英才%')";
++    clauses.push(scope.yingcai ? expression : `NOT ${expression}`);
++  }
++  return { clauses, values };
++}
++
+ export function queryScopeForEntry(entry: string): QueryScope {
+   if (!/^[a-z]+$/.test(entry) || !Object.hasOwn(QUERY_ENTRIES, `${entry}.bcmty.cn`)) {
+     throw new Error("查询入口无效，请使用老师提供的链接");
+diff --git a/lib/sheets.ts b/lib/sheets.ts
+index 7438288..907ba21 100644
+--- a/lib/sheets.ts
++++ b/lib/sheets.ts
+@@ -6,6 +6,8 @@ import type { SheetStudentRow, SheetTeacherRow } from "./types";
+ type RecordRow = Record<string, unknown>;
+ type CellValue = string | number | boolean | null;
+ 
++export type SheetImportIssue = { row: number; message: string };
++
+ export function isSheetFile(value: unknown): value is File {
+   if (!value || typeof value !== "object") return false;
+   const candidate = value as { name?: unknown; size?: unknown; arrayBuffer?: unknown };
+@@ -31,6 +33,19 @@ export async function parseSheetFile(file: File): Promise<RecordRow[]> {
+   return matrixToRecords(await parseXlsx(buffer));
+ }
+ 
++export function validateStudentSheetRows(rows: RecordRow[]): SheetImportIssue[] {
++  const issues: SheetImportIssue[] = [];
++  rows.forEach((row, index) => {
++    const hasAnyValue = Object.values(row).some((value) => String(value ?? "").trim());
++    if (!hasAnyValue) return;
++    const studentName = String(getRowValue(row, ["学生姓名", "学员姓名", "姓名"]) ?? "").trim();
++    const score = String(getRowValue(row, ["成绩", "等级", "录取成绩"]) ?? "").trim();
++    if (!studentName) issues.push({ row: index + 2, message: "缺少学生姓名" });
++    if (!score) issues.push({ row: index + 2, message: "缺少成绩" });
++  });
++  return issues;
++}
++
+ function parseCsv(text: string): RecordRow[] {
+   const rows: string[][] = [];
+   let row: string[] = [];
+@@ -178,6 +193,7 @@ export function toStudentRows(rows: RecordRow[]): SheetStudentRow[] {
+   return rows
+     .map((row) => {
+       const warZoneValue = getRowValue(row, ["战区", "战区名称"]);
++      const regionValue = getRowValue(row, ["地区", "归属地区", "归属城市", "所在地区"]);
+       const courseLineValue = getRowValue(row, ["课线", "课程线", "课程课线"]);
+       return {
+         studentName: String(getRowValue(row, ["学生姓名", "学员姓名", "姓名"]) ?? "").trim(),
+@@ -190,6 +206,7 @@ export function toStudentRows(rows: RecordRow[]): SheetStudentRow[] {
+           undefined,
+         courseLine: parseCoursePlanLine(courseLineValue === undefined ? undefined : String(courseLineValue)),
+         ...(warZoneValue !== undefined ? { warZone: String(warZoneValue).trim() } : {}),
++        ...(regionValue !== undefined ? { region: String(regionValue).trim() } : {}),
+         homeworkLessonCount: toNonNegativeInteger(
+           getRowValue(row, [
+             "提交作业课次数",
+diff --git a/lib/store.ts b/lib/store.ts
+index 0454366..dda84e1 100644
+--- a/lib/store.ts
++++ b/lib/store.ts
+@@ -1,5 +1,5 @@
+ import { randomUUID } from "node:crypto";
+-import { matchesQueryScope, type QueryScope } from "./query-scope";
++import { buildQueryScopeSql, matchesQueryScope, type QueryScope } from "./query-scope";
+ import { ensureSchema, getSql, hasDatabase, requireDatabaseInProduction } from "./database";
+ import { normalizeCoursePlanLine } from "./course-plan-config";
+ import { hashPassword, verifyPassword } from "./passwords";
+@@ -167,6 +167,7 @@ function mapStudent(row: Record<string, unknown>): Student {
+     programType: normalizeProgramType(String(row.program_type ?? "")),
+     courseLine: normalizeCoursePlanLine(String(row.course_line ?? "")),
+     warZone: row.war_zone ? String(row.war_zone) : "",
++    region: row.region ? String(row.region) : "",
+     admission: String(row.admission),
+     className,
+     detail: String(row.detail),
+@@ -227,13 +228,14 @@ export async function recordPendingReviewQuery(studentName: string, scope?: Quer
+   }
+ 
+   const sql = getSql();
++  const scoped = buildQueryScopeSql(scope, 2);
+   const rows = (await sql.query(
+-    `SELECT * FROM students
+-     WHERE normalized_name = $1 AND published = true
+-     ORDER BY created_at ASC, id ASC`,
+-    [normalized]
++    `SELECT id, student_name, teacher_name FROM students
++     WHERE normalized_name = $1 AND published = true${scoped.clauses.length ? ` AND ${scoped.clauses.join(" AND ")}` : ""}
++     ORDER BY created_at ASC, id ASC LIMIT 1`,
++    [normalized, ...scoped.values]
+   )) as unknown as Record<string, unknown>[];
+-  const row = rows.find((item) => matchesQueryScope(mapStudent(item), scope));
++  const row = rows[0];
+   await sql.query(
+     `INSERT INTO query_logs (
+        id, input_student_name, matched_student_id, matched_student_name, matched_teacher_name, result_status
+@@ -347,13 +349,14 @@ export async function queryStudentByName(studentName: string, scope?: QueryScope
+   }
+ 
+   const sql = getSql();
++  const scoped = buildQueryScopeSql(scope, 2);
+   const rows = (await sql.query(
+     `SELECT * FROM students
+-     WHERE normalized_name = $1 AND published = true
+-     ORDER BY created_at ASC, id ASC`,
+-    [normalized]
++     WHERE normalized_name = $1 AND published = true${scoped.clauses.length ? ` AND ${scoped.clauses.join(" AND ")}` : ""}
++     ORDER BY created_at ASC, id ASC LIMIT 1`,
++    [normalized, ...scoped.values]
+   )) as unknown as Record<string, unknown>[];
+-  const row = rows.find((item) => matchesQueryScope(mapStudent(item), scope));
++  const row = rows[0];
+   const logId = randomUUID();
+ 
+   if (!row) {
+@@ -477,7 +480,7 @@ export async function getConsoleStudents(role: Role, teacherName?: string, reque
+   const counts = await getSql().query(`SELECT COUNT(*) AS total FROM students ${where}`, values);
+   const paging = consolePage(requestedPage, Number(counts[0].total), size);
+   const rows = await getSql().query(`SELECT id, student_name, teacher_name, score, overall_score,
+-    program_type, course_line, war_zone, admission, class_name, queried, query_count, last_query,
++    program_type, course_line, war_zone, region, admission, class_name, queried, query_count, last_query,
+     preferred_course_time, homework_lesson_count, video_count, message_count, published, created_at, updated_at
+     FROM students ${where} ORDER BY created_at DESC, id DESC LIMIT ${size} OFFSET ${(paging.page - 1) * size}`, values);
+   return { ...paging, rows: rows.map(mapStudent).map(compact) };
+@@ -567,7 +570,22 @@ export async function importStudents(rows: SheetStudentRow[]) {
+   await ensureReady();
+   let importedCount = 0;
+   let updatedCount = 0;
+-  const validatedTeachers = new Set<string>();
++
++  if (hasDatabase()) {
++    const teacherNames = Array.from(new Set(rows
++      .map((row) => row.teacherName?.trim())
++      .filter((name): name is string => Boolean(name && name !== "未分配老师"))));
++    if (teacherNames.length > 0) {
++      const placeholders = teacherNames.map((_, index) => `$${index + 1}`).join(",");
++      const teacherRows = (await getSql().query(
++        `SELECT teacher_name FROM teacher_accounts WHERE role = 'teacher' AND teacher_name IN (${placeholders})`,
++        teacherNames
++      )) as unknown as Array<{ teacher_name: string }>;
++      const existingTeachers = new Set(teacherRows.map((row) => String(row.teacher_name)));
++      const missingTeacher = teacherNames.find((name) => !existingTeachers.has(name));
++      if (missingTeacher) throw new Error(`老师账号不存在：${missingTeacher}`);
++    }
++  }
+ 
+   for (const row of rows) {
+     const importedClassName = String(row.programType ?? "").trim();
+@@ -580,6 +598,7 @@ export async function importStudents(rows: SheetStudentRow[]) {
+     const videoCount = row.videoCount ?? 0;
+     const messageCount = row.messageCount ?? 0;
+     const warZone = String(row.warZone ?? "").trim();
++    const region = row.region === undefined ? null : String(row.region).trim();
+ 
+     if (!hasDatabase()) {
+       const existing = memory.students.find(
+@@ -597,6 +616,7 @@ export async function importStudents(rows: SheetStudentRow[]) {
+           videoCount,
+           messageCount,
+           warZone,
++          region: region ?? existing.region,
+           courseLine,
+           ...admission,
+           updatedAt: nowText()
+@@ -618,6 +638,7 @@ export async function importStudents(rows: SheetStudentRow[]) {
+           lastQuery: null,
+           preferredCourseTime: null,
+           warZone,
++          region: region ?? "",
+           homeworkLessonCount,
+           videoCount,
+           messageCount,
+@@ -631,15 +652,6 @@ export async function importStudents(rows: SheetStudentRow[]) {
+     }
+ 
+     const sql = getSql();
+-    if (teacherName && !validatedTeachers.has(teacherName)) {
+-      const teacherRows = (await sql.query(
+-        "SELECT 1 FROM teacher_accounts WHERE teacher_name = $1 AND role = 'teacher'",
+-        [teacherName]
+-      )) as unknown[];
+-      if (teacherRows.length === 0) throw new Error(`老师账号不存在：${teacherName}`);
+-      validatedTeachers.add(teacherName);
+-    }
+-
+     {
+       const existing = (await sql.query(
+         "SELECT id FROM students WHERE normalized_name=$1 AND course_line=$2 AND (class_name=$3 OR admission='未录取') AND program_type=$4 ORDER BY created_at ASC, id ASC LIMIT 1",
+@@ -649,7 +661,7 @@ export async function importStudents(rows: SheetStudentRow[]) {
+         await sql.query(
+           `UPDATE students SET student_name=$2, score=$3, overall_score=$4, program_type=$5, war_zone=$6, admission=$7,
+              class_name=$8, detail=$9, advice=$10, homework_lesson_count=$11, video_count=$12,
+-             message_count=$13, course_line=$14, teacher_name=$15, updated_at=now() WHERE id=$1`,
++             message_count=$13, course_line=$14, teacher_name=$15, region=COALESCE($16, region), updated_at=now() WHERE id=$1`,
+           [
+             existing[0].id,
+             row.studentName,
+@@ -665,7 +677,8 @@ export async function importStudents(rows: SheetStudentRow[]) {
+             videoCount,
+             messageCount,
+             courseLine,
+-            teacherName
++            teacherName,
++            region
+           ]
+         );
+         updatedCount += 1;
+@@ -686,7 +699,7 @@ export async function importStudents(rows: SheetStudentRow[]) {
+         await sql.query(
+           `UPDATE students SET student_name=$2, score=$3, overall_score=$4, program_type=$5, war_zone=$6, admission=$7,
+              class_name=$8, detail=$9, advice=$10, homework_lesson_count=$11, video_count=$12,
+-             message_count=$13, course_line=$14, updated_at=now() WHERE id=$1`,
++             message_count=$13, course_line=$14, region=COALESCE($15, region), updated_at=now() WHERE id=$1`,
+           [
+             existing[0].id,
+             row.studentName,
+@@ -701,7 +714,8 @@ export async function importStudents(rows: SheetStudentRow[]) {
+             homeworkLessonCount,
+             videoCount,
+             messageCount,
+-            courseLine
++            courseLine,
++            region
+           ]
+         );
+         updatedCount += 1;
+@@ -710,8 +724,8 @@ export async function importStudents(rows: SheetStudentRow[]) {
+         await sql.query(
+           `INSERT INTO students (
+              id, student_name, normalized_name, teacher_name, score, overall_score, program_type, war_zone, admission, class_name,
+-             detail, advice, homework_lesson_count, video_count, message_count, course_line
+-           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
++             detail, advice, homework_lesson_count, video_count, message_count, course_line, region
++           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
+           [
+             id,
+             row.studentName,
+@@ -728,7 +742,8 @@ export async function importStudents(rows: SheetStudentRow[]) {
+             homeworkLessonCount,
+             videoCount,
+             messageCount,
+-            courseLine
++            courseLine,
++            region
+           ]
+         );
+         importedCount += 1;
+@@ -740,12 +755,13 @@ export async function importStudents(rows: SheetStudentRow[]) {
+     const result = (await sql.query(
+       `INSERT INTO students (
+          id, student_name, normalized_name, teacher_name, score, overall_score, program_type, war_zone, admission, class_name,
+-         detail, advice, homework_lesson_count, video_count, message_count, course_line
+-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
++         detail, advice, homework_lesson_count, video_count, message_count, course_line, region
++       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+        ON CONFLICT (normalized_name, teacher_name, course_line, class_name, program_type) DO UPDATE SET
+          student_name = EXCLUDED.student_name, score = EXCLUDED.score, overall_score = EXCLUDED.overall_score,
+          program_type = EXCLUDED.program_type,
+          war_zone = EXCLUDED.war_zone,
++         region = COALESCE(EXCLUDED.region, students.region),
+          admission = EXCLUDED.admission, class_name = EXCLUDED.class_name,
+          detail = EXCLUDED.detail, advice = EXCLUDED.advice,
+          homework_lesson_count = EXCLUDED.homework_lesson_count,
+@@ -770,7 +786,8 @@ export async function importStudents(rows: SheetStudentRow[]) {
+         homeworkLessonCount,
+         videoCount,
+         messageCount,
+-        courseLine
++        courseLine,
++        region
+       ]
+     )) as unknown as Array<{ inserted: boolean }>;
+     result[0]?.inserted ? (importedCount += 1) : (updatedCount += 1);
+diff --git a/lib/types.ts b/lib/types.ts
+index 747375c..affd44f 100644
+--- a/lib/types.ts
++++ b/lib/types.ts
+@@ -12,6 +12,7 @@ export type Student = {
+   programType: ProgramType;
+   courseLine: LearningCourseLine;
+   warZone: string;
++  region: string;
+   admission: string;
+   className: string;
+   detail: string;
+@@ -64,6 +65,7 @@ export type SheetStudentRow = {
+   videoCount?: number;
+   messageCount?: number;
+   warZone?: string;
++  region?: string;
+ };
+ 
+ export type SheetTeacherRow = {
+diff --git a/tests/core.test.ts b/tests/core.test.ts
+index 2cb22db..3013d0d 100644
+--- a/tests/core.test.ts
++++ b/tests/core.test.ts
+@@ -1,6 +1,6 @@
+ import assert from "node:assert/strict";
+ import test from "node:test";
+-import { QUERY_ENTRIES, queryScopeForHost, queryScopeForEntry, queryEntryPath, queryResultPath } from "../lib/query-scope";
++import { QUERY_ENTRIES, buildQueryScopeSql, queryScopeForHost, queryScopeForEntry, queryEntryPath, queryResultPath } from "../lib/query-scope";
+ import JSZip from "jszip";
+ import { decodeSession, encodeSession } from "../lib/auth";
+ import { buildCoursePlanZip } from "../lib/documents";
+@@ -17,7 +17,7 @@ import {
+ } from "../lib/programs";
+ import { checkRateLimit, resetRateLimits } from "../lib/rate-limit";
+ import { getAbilityRankByOverallScore } from "../lib/result-scoring";
+-import { parseSheetFile, toStudentRows } from "../lib/sheets";
++import { parseSheetFile, toStudentRows, validateStudentSheetRows } from "../lib/sheets";
+ import {
+   getOverview,
+   getConsoleSummary,
+@@ -669,6 +669,47 @@ test("reimport upgrades a legacy rejected student without creating a duplicate",
+   assert.equal(overview.students[0].score, "C");
+ });
+ 
++test("student region imports independently and old sheets preserve stored regions", async () => {
++  resetMemoryStoreForTests();
++  const [row] = toStudentRows([{ 学生姓名: "地区学生", 成绩: "A+", 地区: " 广东省深圳市 ", 战区: "华南战区", 班级类型: "英才班" }]);
++  assert.equal(row.region, "广东省深圳市");
++  assert.equal(row.warZone, "华南战区");
++  assert.equal(toStudentRows([{ 学生姓名: "别名学生", 成绩: "A+", 归属地区: "成都市" }])[0].region, "成都市");
++  await importStudents([row]);
++  const student = await queryStudentByName(row.studentName);
++  assert.equal(student?.region, "广东省深圳市");
++  const { region: _region, ...oldRow } = row;
++  await importStudents([oldRow]);
++  assert.equal((await queryStudentByName(row.studentName))?.region, "广东省深圳市");
++  assert.equal((await getConsoleStudents("admin")).rows[0].region, "广东省深圳市");
++  await importStudents([{ ...row, region: "四川省成都市" }]);
++  assert.equal((await queryStudentByName(row.studentName))?.region, "四川省成都市");
++  await importStudents([{ ...row, region: "" }]);
++  assert.equal((await queryStudentByName(row.studentName))?.region, "");
++  await importStudents([{ studentName: "旧表新学生", score: "A+", teacherName: "未分配老师" }]);
++  assert.equal((await queryStudentByName("旧表新学生"))?.region, "");
++});
++
++test("student sheet validation reports the original spreadsheet row", () => {
++  const issues = validateStudentSheetRows([
++    { "学生姓名": "有效学生", "成绩": "A+" },
++    { "学生姓名": "缺成绩" },
++    { "成绩": "B" },
++    { "学生姓名": "", "成绩": "" }
++  ]);
++  assert.deepEqual(issues, [
++    { row: 3, message: "缺少成绩" },
++    { row: 4, message: "缺少学生姓名" }
++  ]);
++});
++
++test("query scope creates a parameterized course and class predicate", () => {
++  const scoped = buildQueryScopeSql({ courseLine: "python", yingcai: true }, 2);
++  assert.deepEqual(scoped.values, ["python"]);
++  assert.match(scoped.clauses[0], /course_line = \$2/);
++  assert.match(scoped.clauses[1], /英才/);
++});
++
+ test("course-plan export creates one personalized PDF per student", async () => {
+   const archive = await buildCoursePlanZip(null, [
+     { studentName: "张小明", score: "A+", teacherName: "王老师" },
+diff --git a/tests/policy-view.test.ts b/tests/policy-view.test.ts
+new file mode 100644
+index 0000000..e35c5f1
+--- /dev/null
++++ b/tests/policy-view.test.ts
+@@ -0,0 +1,50 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++import { createElement } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { PolicyView } from "../components/CoursePlanViewer";
++
++test("Qingdao shows local school references and official sources", () => {
++  const html = renderToStaticMarkup(createElement(PolicyView, {
++    payload: { student: "示例学员", courseLine: "python", region: "山东省青岛市", targetClass: "英才班" },
++    onBack() {}, onNext() {}
++  }));
++  assert.match(html, /青岛二中/);
++  assert.match(html, /青岛三十九中/);
++  assert.match(html, /青岛五十八中/);
++  assert.equal((html.match(/<details/g) ?? []).length, 3);
++  assert.equal((html.match(/https:\/\/www.qingdao.gov.cn/g) ?? []).length, 3);
++  assert.match(html, /查看孩子的6个月培养规划/);
++  assert.match(html, /并非学校招生条件/);
++  assert.match(html, /信息学奥赛（NOI）/);
++  assert.match(html, /水下机器人/);
++  assert.match(html, /FRC机器人/);
++  assert.match(html, /历史资料摘读/);
++  assert.match(html, /英才班与科特方向的连接/);
++  assert.match(html, /不是学校认定的科技特长生资格/);
++  assert.match(html, /2023、2024年信息/);
++  assert.doesNotMatch(html, /335分|254分|92%|90%/);
++  assert.doesNotMatch(html, /<select|<input|当地具体政策资料待补充/);
++});
++
++test("missing region shows consultation copy and an action to continue to the plan", () => {
++  const html = renderToStaticMarkup(createElement(PolicyView, {
++    payload: { student: "测试学生", courseLine: "python", targetClass: "英才班" },
++    onBack() {}, onNext() {}
++  }));
++  assert.match(html, /编程特长可助力科技特长生升学，为孩子开辟多元升学路径/);
++  assert.match(html, /各地政策差异较大且动态调整/);
++  assert.match(html, /联系老师一对一咨询/);
++  assert.match(html, /查看六个月培养规划/);
++  assert.doesNotMatch(html, /归属地区：/);
++});
++
++test("region from the student record is displayed without inventing local policy", () => {
++  const html = renderToStaticMarkup(createElement(PolicyView, {
++    payload: { student: "测试学生", courseLine: "python", region: "广东省深圳市", targetClass: "英才班" },
++    onBack() {}, onNext() {}
++  }));
++  assert.match(html, /广东省深圳市政策咨询/);
++  assert.match(html, /当地具体政策资料待补充/);
++  assert.doesNotMatch(html, /<select|<input/);
++});

@@ -62,6 +62,7 @@ export async function POST(request: Request) {
       programType: student.programType,
       courseLine: student.courseLine,
       region: student.region,
+      growth: student.growth,
       admissionResult: student.admission,
       recommendedClass: student.className,
       admissionDetail: student.detail,

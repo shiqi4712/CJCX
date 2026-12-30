@@ -1,6 +1,8 @@
 import { DOMParser, type Element as XmlElement } from "@xmldom/xmldom";
 import JSZip from "jszip";
 import { parseCoursePlanLine } from "./course-plan-config";
+import { normalizeOverallScore } from "./result-scoring";
+import { readGrowthSchedule } from "./growth-schedule";
 import type { SheetStudentRow, SheetTeacherRow } from "./types";
 
 type RecordRow = Record<string, unknown>;
@@ -33,6 +35,10 @@ export async function parseSheetFile(file: File): Promise<RecordRow[]> {
   return matrixToRecords(await parseXlsx(buffer));
 }
 
+function readOverallScore(row: RecordRow) {
+  return String(getRowValue(row, ["综合得分", "分数", "得分", "综合分数", "总分"]) ?? "").trim();
+}
+
 export function validateStudentSheetRows(rows: RecordRow[]): SheetImportIssue[] {
   const issues: SheetImportIssue[] = [];
   rows.forEach((row, index) => {
@@ -42,6 +48,15 @@ export function validateStudentSheetRows(rows: RecordRow[]): SheetImportIssue[] 
     const score = String(getRowValue(row, ["成绩", "等级", "录取成绩"]) ?? "").trim();
     if (!studentName) issues.push({ row: index + 2, message: "缺少学生姓名" });
     if (!score) issues.push({ row: index + 2, message: "缺少成绩" });
+    try {
+      readGrowthSchedule(row);
+    } catch (error) {
+      issues.push({ row: index + 2, message: (error as Error).message });
+    }
+    const overall = readOverallScore(row);
+    if (overall && normalizeOverallScore(overall) === null) {
+      issues.push({ row: index + 2, message: "综合得分应为 0～100 的数字，最多两位小数" });
+    }
   });
   return issues;
 }
@@ -193,13 +208,13 @@ export function toStudentRows(rows: RecordRow[]): SheetStudentRow[] {
   return rows
     .map((row) => {
       const warZoneValue = getRowValue(row, ["战区", "战区名称"]);
-      const regionValue = getRowValue(row, ["地区", "归属地区", "归属城市", "所在地区"]);
+      const growth = readGrowthSchedule(row);
+      const regionValue = getRowValue(row, ["地区", "城市", "归属地区", "归属城市", "所在地区", "所在城市"]);
       const courseLineValue = getRowValue(row, ["课线", "课程线", "课程课线"]);
       return {
         studentName: String(getRowValue(row, ["学生姓名", "学员姓名", "姓名"]) ?? "").trim(),
         score: String(getRowValue(row, ["成绩", "等级", "录取成绩"]) ?? "").trim(),
-        overallScore:
-          String(getRowValue(row, ["综合得分", "分数", "得分", "综合分数", "总分"]) ?? "").trim() || null,
+        overallScore: readOverallScore(row) || null,
         teacherName: String(getRowValue(row, ["老师姓名", "老师", "教师姓名", "负责老师"]) ?? "未分配老师").trim() || "未分配老师",
         programType:
           String(getRowValue(row, ["班级类型", "班型", "录取班级", "班级", "项目类型"]) ?? "").trim() ||
@@ -207,6 +222,7 @@ export function toStudentRows(rows: RecordRow[]): SheetStudentRow[] {
         courseLine: parseCoursePlanLine(courseLineValue === undefined ? undefined : String(courseLineValue)),
         ...(warZoneValue !== undefined ? { warZone: String(warZoneValue).trim() } : {}),
         ...(regionValue !== undefined ? { region: String(regionValue).trim() } : {}),
+        ...(growth && { growth }),
         homeworkLessonCount: toNonNegativeInteger(
           getRowValue(row, [
             "提交作业课次数",

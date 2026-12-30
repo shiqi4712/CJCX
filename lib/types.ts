@@ -13,6 +13,7 @@ export type Student = {
   courseLine: LearningCourseLine;
   warZone: string;
   region: string;
+  growth?: import("./growth-schedule").GrowthSchedule;
   admission: string;
   className: string;
   detail: string;
@@ -66,6 +67,7 @@ export type SheetStudentRow = {
   messageCount?: number;
   warZone?: string;
   region?: string;
+  growth?: import("./growth-schedule").GrowthSchedule;
 };
 
 export type SheetTeacherRow = {

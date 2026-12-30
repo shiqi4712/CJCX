@@ -968,7 +968,8 @@ button {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
   margin: 0 14px 10px;
 }
@@ -1080,18 +1081,30 @@ button {
 
 .performance-rating strong {
   display: flex;
-  gap: 3px;
+  gap: 1px;
   white-space: nowrap;
 }
 
 .performance-rating i {
   color: #e6d7bd;
-  font-size: 15px;
+  font-size: min(3.5vw, 15px);
   font-style: normal;
   line-height: 1;
 }
 
-.performance-rating i.active {
+.performance-rating i.half {
+  position: relative;
+}
+
+.performance-rating i.half::before {
+  content: "★";
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 50% 0 0);
+}
+
+.performance-rating i.active,
+.performance-rating i.half::before {
   color: #d20d18;
 }
 
@@ -1645,7 +1658,8 @@ button {
   color: #ead7d2;
 }
 
-.performance-rating i.active {
+.performance-rating i.active,
+.performance-rating i.half::before {
   color: #b6351c;
 }
 

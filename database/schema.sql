@@ -14,6 +14,7 @@ CREATE TABLE students (
   teacher_name varchar(50) REFERENCES teacher_accounts(teacher_name) ON UPDATE CASCADE ON DELETE SET NULL,
   score varchar(30) NOT NULL,
   overall_score varchar(30),
+  growth_schedule varchar(160),
   program_type varchar(20) NOT NULL DEFAULT '英才班',
   admission varchar(20) NOT NULL,
   class_name varchar(50) NOT NULL,

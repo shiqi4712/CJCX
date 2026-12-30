@@ -3,6 +3,7 @@ import { requireSession } from "@/lib/auth";
 import { getOverview, importStudents } from "@/lib/store";
 import { cleanName, cleanScore } from "@/lib/validation";
 import { parseCoursePlanLine } from "@/lib/course-plan-config";
+import { readGrowthSchedule } from "@/lib/growth-schedule";
 
 export async function GET() {
   try {
@@ -33,6 +34,26 @@ export async function POST(request: Request) {
     if (!studentName) return NextResponse.json({ message: "学生姓名不能为空" }, { status: 400 });
     if (!score) return NextResponse.json({ message: "学生成绩不能为空" }, { status: 400 });
 
+    const growthInput = {
+      "开营月份": body.openingMonth,
+      "开营日": body.openingDay,
+      "赛考点1月份": body.examMonth1,
+      "赛考点2月份": body.examMonth2,
+      "赛考点3月份": body.examMonth3
+    };
+    const hasGrowthValue = Object.values(growthInput).some((value) => String(value ?? "").trim());
+    let growth: ReturnType<typeof readGrowthSchedule> | undefined;
+    if (hasGrowthValue) {
+      try {
+        growth = readGrowthSchedule(growthInput);
+      } catch (error) {
+        return NextResponse.json(
+          { message: error instanceof Error ? error.message : "开营时间或赛考月份填写有误" },
+          { status: 400 }
+        );
+      }
+    }
+
     const teacherName = session.role === "teacher" ? session.teacherName : "未分配老师";
     const result = await importStudents([
       {
@@ -41,6 +62,7 @@ export async function POST(request: Request) {
         teacherName,
         programType: String(body.programType ?? "").trim() || undefined,
         courseLine: parseCoursePlanLine(String(body.courseLine ?? "")),
+        ...(growth ? { growth } : {}),
         homeworkLessonCount: toNonNegativeInteger(body.homeworkLessonCount),
         videoCount: toNonNegativeInteger(body.videoCount),
         messageCount: toNonNegativeInteger(body.messageCount)

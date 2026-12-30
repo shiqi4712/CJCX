@@ -176,6 +176,7 @@ async function initializePostgresSchema(sql: SqlClient) {
   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS overall_score varchar(30)");
   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS war_zone varchar(50)");
   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS region varchar(100)");
+  await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS growth_schedule varchar(160)");
   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS homework_lesson_count integer NOT NULL DEFAULT 0");
   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS video_count integer NOT NULL DEFAULT 0");
   await sql.query("ALTER TABLE students ADD COLUMN IF NOT EXISTS message_count integer NOT NULL DEFAULT 0");
@@ -286,6 +287,7 @@ async function initializeMySqlSchema(sql: SqlClient) {
   await addMySqlColumnIfMissing(sql, "students", "overall_score", "varchar(30)");
   await addMySqlColumnIfMissing(sql, "students", "war_zone", "varchar(50)");
   await addMySqlColumnIfMissing(sql, "students", "region", "varchar(100)");
+  await addMySqlColumnIfMissing(sql, "students", "growth_schedule", "varchar(160)");
   await addMySqlColumnIfMissing(sql, "students", "homework_lesson_count", "int NOT NULL DEFAULT 0");
   await addMySqlColumnIfMissing(sql, "students", "video_count", "int NOT NULL DEFAULT 0");
   await addMySqlColumnIfMissing(sql, "students", "message_count", "int NOT NULL DEFAULT 0");

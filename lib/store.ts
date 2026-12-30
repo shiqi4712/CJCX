@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { decodeOverallScore, fixedCampScore, isCampGrade, encodeOverallScore, normalizeOverallScore } from "./result-scoring";
 import { buildQueryScopeSql, matchesQueryScope, type QueryScope } from "./query-scope";
 import { ensureSchema, getSql, hasDatabase, requireDatabaseInProduction } from "./database";
 import { normalizeCoursePlanLine } from "./course-plan-config";
@@ -21,14 +22,6 @@ const normalizeName = (value: string) =>
     .replace(/[\s\u200B-\u200D\uFEFF]+/g, "")
     .toLowerCase();
 const nowText = () => new Date().toISOString();
-
-function generateOverallScore(admissionStatus: string) {
-  const admitted = admissionStatus === "已录取";
-  const minCents = admitted ? 9700 : 8500;
-  const maxCents = admitted ? 9900 : 9500;
-  const cents = Math.floor(Math.random() * (maxCents - minCents + 1)) + minCents;
-  return (cents / 100).toFixed(2);
-}
 
 function buildImportedAdmission(inputProgramType?: string | null, importedClassName?: string | null) {
   const programType = normalizeProgramType(inputProgramType);
@@ -163,11 +156,14 @@ function mapStudent(row: Record<string, unknown>): Student {
     studentName: String(row.student_name),
     teacherName: row.teacher_name ? String(row.teacher_name) : "未分配老师",
     score: String(row.score),
-    overallScore: row.overall_score ? String(row.overall_score) : null,
+    overallScore: isCampGrade(String(row.score))
+      ? fixedCampScore(String(row.id), String(row.overall_score))
+      : decodeOverallScore(row.overall_score),
     programType: normalizeProgramType(String(row.program_type ?? "")),
     courseLine: normalizeCoursePlanLine(String(row.course_line ?? "")),
     warZone: row.war_zone ? String(row.war_zone) : "",
     region: row.region ? String(row.region) : "",
+    growth: row.growth_schedule ? JSON.parse(String(row.growth_schedule)) : undefined,
     admission: String(row.admission),
     className,
     detail: String(row.detail),
@@ -480,7 +476,7 @@ export async function getConsoleStudents(role: Role, teacherName?: string, reque
   const counts = await getSql().query(`SELECT COUNT(*) AS total FROM students ${where}`, values);
   const paging = consolePage(requestedPage, Number(counts[0].total), size);
   const rows = await getSql().query(`SELECT id, student_name, teacher_name, score, overall_score,
-    program_type, course_line, war_zone, region, admission, class_name, queried, query_count, last_query,
+    program_type, course_line, war_zone, region, growth_schedule, admission, class_name, queried, query_count, last_query,
     preferred_course_time, homework_lesson_count, video_count, message_count, published, created_at, updated_at
     FROM students ${where} ORDER BY created_at DESC, id DESC LIMIT ${size} OFFSET ${(paging.page - 1) * size}`, values);
   return { ...paging, rows: rows.map(mapStudent).map(compact) };
@@ -592,13 +588,17 @@ export async function importStudents(rows: SheetStudentRow[]) {
     const programType = normalizeProgramType(importedClassName);
     const courseLine = normalizeCoursePlanLine(row.courseLine);
     const admission = buildImportedAdmission(programType, importedClassName);
-    const overallScore = generateOverallScore(admission.admission);
+    const camp = isCampGrade(row.score);
+    const overallScore = normalizeOverallScore(row.overallScore);
+    const storedScore = (id: string, previous?: string | null) =>
+      camp ? fixedCampScore(id, previous) : encodeOverallScore(overallScore);
     const teacherName = row.teacherName && row.teacherName !== "未分配老师" ? row.teacherName : null;
     const homeworkLessonCount = row.homeworkLessonCount ?? 0;
     const videoCount = row.videoCount ?? 0;
     const messageCount = row.messageCount ?? 0;
     const warZone = String(row.warZone ?? "").trim();
     const region = row.region === undefined ? null : String(row.region).trim();
+    const growth = row.growth === undefined ? null : JSON.stringify(row.growth);
 
     if (!hasDatabase()) {
       const existing = memory.students.find(
@@ -611,12 +611,13 @@ export async function importStudents(rows: SheetStudentRow[]) {
         Object.assign(existing, {
           teacherName: teacherName ?? "未分配老师",
           score: row.score,
-          overallScore,
+          overallScore: camp ? fixedCampScore(existing.id, existing.overallScore) : overallScore,
           homeworkLessonCount,
           videoCount,
           messageCount,
           warZone,
           region: region ?? existing.region,
+          growth: row.growth ?? existing.growth,
           courseLine,
           ...admission,
           updatedAt: nowText()
@@ -630,7 +631,7 @@ export async function importStudents(rows: SheetStudentRow[]) {
           studentName: row.studentName,
           teacherName: teacherName ?? "未分配老师",
           score: row.score,
-          overallScore,
+          overallScore: camp ? fixedCampScore(id) : overallScore,
           ...admission,
           courseLine,
           queried: false,
@@ -639,6 +640,7 @@ export async function importStudents(rows: SheetStudentRow[]) {
           preferredCourseTime: null,
           warZone,
           region: region ?? "",
+          growth: row.growth,
           homeworkLessonCount,
           videoCount,
           messageCount,
@@ -654,19 +656,20 @@ export async function importStudents(rows: SheetStudentRow[]) {
     const sql = getSql();
     {
       const existing = (await sql.query(
-        "SELECT id FROM students WHERE normalized_name=$1 AND course_line=$2 AND (class_name=$3 OR admission='未录取') AND program_type=$4 ORDER BY created_at ASC, id ASC LIMIT 1",
+        "SELECT id, overall_score FROM students WHERE normalized_name=$1 AND course_line=$2 AND (class_name=$3 OR admission='未录取') AND program_type=$4 ORDER BY created_at ASC, id ASC LIMIT 1",
         [normalizeName(row.studentName), courseLine, admission.className, programType]
-      )) as unknown as Array<{ id: string }>;
+      )) as unknown as Array<{ id: string; overall_score: string | null }>;
       if (existing[0]) {
         await sql.query(
           `UPDATE students SET student_name=$2, score=$3, overall_score=$4, program_type=$5, war_zone=$6, admission=$7,
              class_name=$8, detail=$9, advice=$10, homework_lesson_count=$11, video_count=$12,
-             message_count=$13, course_line=$14, teacher_name=$15, region=COALESCE($16, region), updated_at=now() WHERE id=$1`,
+             message_count=$13, course_line=$14, teacher_name=$15, region=COALESCE($16, region),
+             growth_schedule=COALESCE($17, growth_schedule), updated_at=now() WHERE id=$1`,
           [
             existing[0].id,
             row.studentName,
             row.score,
-            overallScore,
+            storedScore(existing[0].id, existing[0].overall_score),
             programType,
             warZone,
             admission.admission,
@@ -678,7 +681,8 @@ export async function importStudents(rows: SheetStudentRow[]) {
             messageCount,
             courseLine,
             teacherName,
-            region
+            region,
+            growth
           ]
         );
         updatedCount += 1;
@@ -689,22 +693,23 @@ export async function importStudents(rows: SheetStudentRow[]) {
     if (sql.dialect === "mysql") {
       const normalizedName = normalizeName(row.studentName);
       const existing = (await sql.query(
-        `SELECT id FROM students
+        `SELECT id, overall_score FROM students
          WHERE normalized_name = $1 AND course_line=$3 AND class_name=$4 AND program_type=$5 AND (teacher_name = $2 OR (teacher_name IS NULL AND $2 IS NULL))
          LIMIT 1`,
         [normalizedName, teacherName, courseLine, admission.className, programType]
-      )) as unknown as Array<{ id: string }>;
+      )) as unknown as Array<{ id: string; overall_score: string | null }>;
 
       if (existing[0]) {
         await sql.query(
           `UPDATE students SET student_name=$2, score=$3, overall_score=$4, program_type=$5, war_zone=$6, admission=$7,
              class_name=$8, detail=$9, advice=$10, homework_lesson_count=$11, video_count=$12,
-             message_count=$13, course_line=$14, region=COALESCE($15, region), updated_at=now() WHERE id=$1`,
+             message_count=$13, course_line=$14, region=COALESCE($15, region),
+             growth_schedule=COALESCE($16, growth_schedule), updated_at=now() WHERE id=$1`,
           [
             existing[0].id,
             row.studentName,
             row.score,
-            overallScore,
+            storedScore(existing[0].id, existing[0].overall_score),
             programType,
             warZone,
             admission.admission,
@@ -715,7 +720,8 @@ export async function importStudents(rows: SheetStudentRow[]) {
             videoCount,
             messageCount,
             courseLine,
-            region
+            region,
+            growth
           ]
         );
         updatedCount += 1;
@@ -724,15 +730,15 @@ export async function importStudents(rows: SheetStudentRow[]) {
         await sql.query(
           `INSERT INTO students (
              id, student_name, normalized_name, teacher_name, score, overall_score, program_type, war_zone, admission, class_name,
-             detail, advice, homework_lesson_count, video_count, message_count, course_line, region
-           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
+             detail, advice, homework_lesson_count, video_count, message_count, course_line, region, growth_schedule
+           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
           [
             id,
             row.studentName,
             normalizedName,
             teacherName,
             row.score,
-            overallScore,
+            storedScore(id),
             programType,
             warZone,
             admission.admission,
@@ -743,7 +749,8 @@ export async function importStudents(rows: SheetStudentRow[]) {
             videoCount,
             messageCount,
             courseLine,
-            region
+            region,
+            growth
           ]
         );
         importedCount += 1;
@@ -755,13 +762,16 @@ export async function importStudents(rows: SheetStudentRow[]) {
     const result = (await sql.query(
       `INSERT INTO students (
          id, student_name, normalized_name, teacher_name, score, overall_score, program_type, war_zone, admission, class_name,
-         detail, advice, homework_lesson_count, video_count, message_count, course_line, region
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+         detail, advice, homework_lesson_count, video_count, message_count, course_line, region, growth_schedule
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
        ON CONFLICT (normalized_name, teacher_name, course_line, class_name, program_type) DO UPDATE SET
-         student_name = EXCLUDED.student_name, score = EXCLUDED.score, overall_score = EXCLUDED.overall_score,
+         student_name = EXCLUDED.student_name, score = EXCLUDED.score,
+         overall_score = CASE WHEN EXCLUDED.score = 'A+' AND students.score = 'A+'
+           THEN COALESCE(students.overall_score, EXCLUDED.overall_score) ELSE EXCLUDED.overall_score END,
          program_type = EXCLUDED.program_type,
          war_zone = EXCLUDED.war_zone,
          region = COALESCE(EXCLUDED.region, students.region),
+         growth_schedule = COALESCE(EXCLUDED.growth_schedule, students.growth_schedule),
          admission = EXCLUDED.admission, class_name = EXCLUDED.class_name,
          detail = EXCLUDED.detail, advice = EXCLUDED.advice,
          homework_lesson_count = EXCLUDED.homework_lesson_count,
@@ -776,7 +786,7 @@ export async function importStudents(rows: SheetStudentRow[]) {
         normalizeName(row.studentName),
         teacherName,
         row.score,
-        overallScore,
+        storedScore(id),
         programType,
         warZone,
         admission.admission,
@@ -787,7 +797,8 @@ export async function importStudents(rows: SheetStudentRow[]) {
         videoCount,
         messageCount,
         courseLine,
-        region
+        region,
+        growth
       ]
     )) as unknown as Array<{ inserted: boolean }>;
     result[0]?.inserted ? (importedCount += 1) : (updatedCount += 1);
@@ -942,7 +953,11 @@ export async function updateStudent(
   const videoCount = current.videoCount;
   const messageCount = current.messageCount;
   const admission = buildImportedAdmission(programType, importedClassName);
-  const overallScore = generateOverallScore(admission.admission);
+  const overallScore = isCampGrade(score)
+    ? fixedCampScore(current.id, current.overallScore)
+    : input.overallScore !== undefined
+      ? normalizeOverallScore(input.overallScore)
+      : score === current.score ? current.overallScore : null;
 
   if (!hasDatabase()) {
     Object.assign(current, {
@@ -977,7 +992,7 @@ export async function updateStudent(
         studentName,
         normalizeName(studentName),
         score,
-        overallScore,
+        isCampGrade(score) ? overallScore : encodeOverallScore(overallScore),
         teacherName === "未分配老师" ? null : teacherName,
         programType,
         published,
@@ -1010,7 +1025,7 @@ export async function updateStudent(
       studentName,
       normalizeName(studentName),
       score,
-      overallScore,
+        isCampGrade(score) ? overallScore : encodeOverallScore(overallScore),
       teacherName === "未分配老师" ? null : teacherName,
       programType,
       published,

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
+import { updateStudent } from "../lib/store";
 import test from "node:test";
 import { QUERY_ENTRIES, buildQueryScopeSql, queryScopeForHost, queryScopeForEntry, queryEntryPath, queryResultPath } from "../lib/query-scope";
 import JSZip from "jszip";
 import { decodeSession, encodeSession } from "../lib/auth";
 import { buildCoursePlanZip } from "../lib/documents";
 import { hashPassword, verifyPassword } from "../lib/passwords";
-import { buildPerformanceRatings } from "../lib/performance-ratings";
 import {
   getProgramDisplayName,
   getProgramIntro,
@@ -16,7 +16,7 @@ import {
   normalizeProgramType
 } from "../lib/programs";
 import { checkRateLimit, resetRateLimits } from "../lib/rate-limit";
-import { getAbilityRankByOverallScore } from "../lib/result-scoring";
+import { buildCampProfile, fixedCampScore, getResultSummary, decodeOverallScore, encodeOverallScore } from "../lib/result-scoring";
 import { parseSheetFile, toStudentRows, validateStudentSheetRows } from "../lib/sheets";
 import {
   getOverview,
@@ -218,54 +218,49 @@ test("rate limiting blocks requests after the configured allowance", async () =>
   assert.equal((await checkRateLimit("query:test", 2, 60_000)).allowed, false);
 });
 
-function assertScoreInRange(value: string | null | undefined, min: number, max: number) {
-  assert.ok(value);
-  assert.match(value, /^\d+\.\d{2}$/);
-  const numeric = Number(value);
-  assert.ok(numeric >= min && numeric <= max, `${value} should be in [${min}, ${max}]`);
-}
-
-test("ability rank follows the overall score", () => {
-  assert.equal(getAbilityRankByOverallScore("97.00"), 10);
-  assert.equal(getAbilityRankByOverallScore("98.62"), 4);
-  assert.equal(getAbilityRankByOverallScore("99.00"), 2);
-  assert.equal(getAbilityRankByOverallScore(null), null);
-});
-
-test("classroom stars follow overall score regardless of homework and video counts", () => {
-  const scores = [85, 96.99, 97, 97.99, 98, 99, 100];
-  const stars = scores.map((score) => buildPerformanceRatings({
-    overallScore: String(score), homeworkLessonCount: 0, videoCount: 0
-  })[0].value);
-  assert.deepEqual(stars, [3, 3, 4, 4, 5, 5, 5]);
-  assert.equal(buildPerformanceRatings({ overallScore: "98.5", videoCount: 0 })[0].value, 5);
-  assert.equal(buildPerformanceRatings({ overallScore: "97.5", videoCount: 3 })[0].value, 4);
-  for (const overallScore of [undefined, null, "", " ", "invalid", "Infinity"]) {
-    assert.equal(buildPerformanceRatings({ overallScore })[0].value, 4);
+test("A+ profiles reproduce every total from displayed scores and rate each dimension independently", () => {
+  assert.equal(fixedCampScore("old", "98.31"), "98.31");
+  for (let cents = 9700; cents <= 9900; cents++) {
+    for (const id of ["a", "b", "c", "d", "e"]) {
+      const total = (cents / 100).toFixed(2);
+      const profile = buildCampProfile(id, total);
+      const values = profile.scores.map(({ value }) => Math.round(value * 100));
+      assert.ok(values.every(v => v >= 960 && v <= 1000));
+      assert.equal(values.reduce((sum, v, i) => sum + v * [3, 1, 2, 3, 1][i], 0), cents);
+      assert.deepEqual(profile.ratings.map(r => r.value), [
+        cents >= 9800 ? 5 : 4, values[0] >= 980 ? 4.5 : 4, values[3] >= 980 ? 4.5 : 4
+      ]);
+    }
   }
 });
 
-test("performance ratings follow imported homework and video counts", () => {
-  assert.deepEqual(buildPerformanceRatings({ homeworkLessonCount: 0, videoCount: 0 }), [
-    { label: "上课表现", value: 4 },
-    { label: "思维能力", value: 3 },
-    { label: "创新能力", value: 3 }
-  ]);
-  assert.deepEqual(buildPerformanceRatings({ homeworkLessonCount: 1, videoCount: 1 }), [
-    { label: "上课表现", value: 4 },
-    { label: "思维能力", value: 3 },
-    { label: "创新能力", value: 3 }
-  ]);
-  assert.deepEqual(buildPerformanceRatings({ homeworkLessonCount: 2, videoCount: 2 }), [
-    { label: "上课表现", value: 4 },
-    { label: "思维能力", value: 4 },
-    { label: "创新能力", value: 4 }
-  ]);
-  assert.deepEqual(buildPerformanceRatings({ homeworkLessonCount: 3, videoCount: 3 }), [
-    { label: "上课表现", value: 4 },
-    { label: "思维能力", value: 5 },
-    { label: "创新能力", value: 5 }
-  ]);
+test("only reported scores survive database decoding", () => {
+  assert.equal(decodeOverallScore("98.54"), null);
+  assert.equal(decodeOverallScore(encodeOverallScore("97.50")), "97.50");
+  assert.equal(decodeOverallScore(encodeOverallScore(null)), null);
+});
+
+test("numeric grades use the hundred-point scale without duplicate grade labels", () => {
+  for (const [value, stars] of [[0, 1], [60, 2], [70, 3], [80, 4], [89.99, 4], [90, 5], [100, 5]]) {
+    assert.deepEqual(getResultSummary(String(value)), { score: String(value), grade: null, stars });
+  }
+  assert.equal(getResultSummary("A+", "75").stars, 3);
+});
+
+test("grade-only results do not invent scores or rank unknown grades", () => {
+  assert.deepEqual(getResultSummary("A+"), { score: null, grade: "A+", stars: 5 });
+  assert.equal(getResultSummary("A").stars, 4);
+  assert.equal(getResultSummary("B").stars, 3);
+  assert.equal(getResultSummary("优秀").stars, null);
+});
+
+test("optional overall scores are validated without activity columns", () => {
+  const row = { 学生姓名: "测试", 成绩: "A", 综合得分: "95.25" };
+  assert.deepEqual(validateStudentSheetRows([row]), []);
+  assert.equal(toStudentRows([row])[0].overallScore, "95.25");
+  for (const value of ["101", "-2", "NaN", "9.123"]) {
+    assert.equal(validateStudentSheetRows([{ ...row, 综合得分: value }]).length, 1);
+  }
 });
 
 test("CSV import supports quoted fields, teacher assignment, program type and war zone", async () => {
@@ -351,6 +346,10 @@ test("duplicate imports update records and teachers only see assigned students",
     { studentName: "张小明", score: "B", teacherName: "李老师", courseLine: "python" }
   ]);
   assert.equal(first.importedCount, 2);
+  const original = (await getOverview("teacher", "王老师")).students[0];
+  assert.equal(original.overallScore, "96.5");
+  await updateStudent(original.id, { published: true });
+  assert.equal((await getOverview("teacher", "王老师")).students[0].overallScore, "96.5");
 
   const duplicate = await importStudents([
     { studentName: "张小明", score: "A+", teacherName: "王老师", warZone: "华南战区" }
@@ -364,7 +363,11 @@ test("duplicate imports update records and teachers only see assigned students",
   assert.equal(teacherOverview.students[0].homeworkLessonCount, 0);
   assert.equal(teacherOverview.students[0].videoCount, 0);
   assert.equal(teacherOverview.students[0].messageCount, 0);
-  assertScoreInRange(teacherOverview.students[0].overallScore, 97, 99);
+  const student = teacherOverview.students[0];
+  assert.equal(student.overallScore, fixedCampScore(student.id));
+  await importStudents([{ studentName: "张小明", score: "A+", teacherName: "王老师", videoCount: 12 }]);
+  await updateStudent(student.id, { published: true });
+  assert.equal((await getOverview("teacher", "王老师")).students[0].overallScore, fixedCampScore(student.id));
   assert.equal((await getOverview("teacher", "李老师")).students.length, 1);
   assert.equal(await login("王老师", "abc123").then(Boolean), true);
   assert.equal(await login("jiangxiao", "df666").then((user) => user?.role), "admin");
@@ -468,8 +471,9 @@ test("all uploaded grades are admitted with their original grades and class", as
     assert.notEqual(student?.className, "继续努力");
   }
   assert.equal(overview.students.find((student) => student.studentName === "等级B学生")?.score, "B");
-  assertScoreInRange(overview.students.find((student) => student.studentName === "等级A+学生")?.overallScore, 97, 99);
-  assertScoreInRange(overview.students.find((student) => student.studentName === "等级B学生")?.overallScore, 97, 99);
+  const total = Number(overview.students.find((student) => student.studentName === "等级A+学生")?.overallScore);
+  assert.ok(total >= 97 && total <= 99);
+  assert.equal(overview.students.find((student) => student.studentName === "等级B学生")?.overallScore, null);
 });
 
 test("same-name query returns the earliest published record and records status", async () => {
@@ -671,15 +675,17 @@ test("reimport upgrades a legacy rejected student without creating a duplicate",
 
 test("student region imports independently and old sheets preserve stored regions", async () => {
   resetMemoryStoreForTests();
-  const [row] = toStudentRows([{ 学生姓名: "地区学生", 成绩: "A+", 地区: " 广东省深圳市 ", 战区: "华南战区", 班级类型: "英才班" }]);
+  const [row] = toStudentRows([{ 学生姓名: "地区学生", 成绩: "A+", 地区: " 广东省深圳市 ", 战区: "华南战区", 班级类型: "英才班",
+    开营月份: 11, 开营日: 16, 赛考点1月份: 12, 赛考点2月份: 2, 赛考点3月份: 4 }]);
   assert.equal(row.region, "广东省深圳市");
   assert.equal(row.warZone, "华南战区");
   assert.equal(toStudentRows([{ 学生姓名: "别名学生", 成绩: "A+", 归属地区: "成都市" }])[0].region, "成都市");
   await importStudents([row]);
   const student = await queryStudentByName(row.studentName);
   assert.equal(student?.region, "广东省深圳市");
-  const { region: _region, ...oldRow } = row;
+  const { region: _region, growth: _growth, ...oldRow } = row;
   await importStudents([oldRow]);
+  assert.deepEqual((await queryStudentByName(row.studentName))?.growth, { month: 11, day: 16, first: 12, second: 2, third: 4 });
   assert.equal((await queryStudentByName(row.studentName))?.region, "广东省深圳市");
   assert.equal((await getConsoleStudents("admin")).rows[0].region, "广东省深圳市");
   await importStudents([{ ...row, region: "四川省成都市" }]);

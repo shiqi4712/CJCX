@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 200" fill="none">
+  <defs>
+    <linearGradient id="road" x2="1" y2="0">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".27" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff6ed"/>
+    </linearGradient>
+    <linearGradient id="ruby" x2=".5" y2="1">
+      <stop stop-color="#ff9880"/>
+      <stop offset=".45" stop-color="#ff4a3f"/>
+      <stop offset="1" stop-color="#b60520"/>
+    </linearGradient>
+    <radialGradient id="pin" cx=".25" cy=".16" r=".95">
+      <stop stop-color="#ffb79c"/>
+      <stop offset=".45" stop-color="#ff483d"/>
+      <stop offset=".9" stop-color="#d40523"/>
+      <stop offset="1" stop-color="#ff7669"/>
+    </radialGradient>
+    <linearGradient id="glass" x2=".8" y2="1">
+      <stop stop-color="#a9cee6"/>
+      <stop offset=".6" stop-color="#5a6880"/>
+      <stop offset="1" stop-color="#282b41"/>
+    </linearGradient>
+    <linearGradient id="box" x2="0" y2="1">
+      <stop stop-color="#ffdeb2"/><stop offset="1" stop-color="#e78b47"/>
+    </linearGradient>
+    <radialGradient id="shade">
+      <stop stop-color="#942930" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#ba4334" stop-opacity="0"/>
+    </radialGradient>
+    <g id="wheel">
+      <ellipse cx="4" rx="10" ry="12" fill="#262034"/>
+      <ellipse rx="10" ry="12" fill="#443747"/>
+      <ellipse rx="6" ry="7.5" fill="#e2dae2"/>
+      <ellipse cx="-1" cy="1" rx="4.5" ry="5.5" fill="url(#glass)"/>
+    </g>
+    <path id="lane" d="M6 127 94 170Q104 175 117 169L192 132Q207 124 190 116L137 91Q122 84 140 76L182 56"/>
+  </defs>
+  <use href="#lane" transform="translate(0 5)" stroke="#f4b8ae" stroke-opacity=".35" stroke-width="24"/>
+  <use href="#lane" stroke="url(#road)" stroke-width="25"/>
+  <use href="#lane" stroke="#f79888" stroke-width="2.4" stroke-dasharray="6 7" stroke-linecap="round"/>
+  <ellipse cx="168" cy="63" rx="22" ry="9" fill="url(#shade)"/>
+  <ellipse cx="168" cy="63" rx="13" ry="5" stroke="#f07565" stroke-width="2"/>
+  <path d="M168 62C159 52 145 37 145 24a23 23 0 0 1 46 0c0 13-14 28-23 38Z" fill="url(#pin)"/>
+  <circle cx="168" cy="24" r="10.8" fill="#ad142a"/>
+  <circle cx="168" cy="25.5" r="9.5" fill="#fff4ee"/>
+  <path d="M151 21q2-10 12-14" stroke="#ffd1af" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="97" cy="143" rx="78" ry="23" transform="rotate(16 97 143)" fill="url(#shade)"/>
+  <g transform="translate(-5 -4)">
+    <use href="#wheel" x="140" y="134"/>
+    <path d="m45 115 47-19 66 32-48 23-65-26Z" fill="#601829"/>
+    <path d="m47 80 39-16 43 17-42 18Z" fill="#fff0cb"/>
+    <path d="m47 80 40 16v35l-40-16Z" fill="url(#box)"/>
+    <path d="m87 96 42-15v33l-42 17Z" fill="#d87943"/>
+    <path d="m65 87 39-16 8 3-39 16v12l-8-3Z" fill="#ffbc68"/>
+    <path d="M54 104v8m-2-6 2-2 2 4m4-1v8m-2-6 2-2 2 4" stroke="#ad582c" stroke-width="1.7"/>
+    <path d="m43 113 49 19v11l-49-19Z" fill="url(#ruby)"/>
+    <path d="M88 135V95q0-6 7-9l30-12q7-3 13 0l10 5q4 2 5 7l7 22v25l-43 18Z" fill="url(#ruby)"/>
+    <path d="m90 90 25 10 12 28-9 22-30-13V96Z" fill="#c6162b"/>
+    <path d="M91 89q0-2 6-4l30-12q5-2 10 0l12 6-37 18Z" fill="#ff7562"/>
+    <path d="m115 100 35-16 8 23-34 16Z" fill="url(#glass)" stroke="#92172a" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="m121 101 10-5 14 16-9 4Z" fill="#fff" opacity=".18"/>
+    <path d="m94 97 15 6 7 18-22-8Z" fill="url(#glass)" stroke="#7a1524" stroke-width="2" stroke-linejoin="round"/>
+    <path d="m116 149 44-19v-20l-38 17Z" fill="url(#ruby)"/>
+    <path d="m120 144 40-17v7l-40 18Z" fill="#ffd9c3"/>
+    <path d="m123 134 7-3m22-10 5-2" stroke="#fff5bd" stroke-width="5" stroke-linecap="round"/>
+    <path d="m136 133 10-5m-51-8 5 2" stroke="#831c30" stroke-width="3" stroke-linecap="round"/>
+    <use href="#wheel" x="60" y="131"/>
+    <use href="#wheel" x="103" y="148"/>
+  </g>
+</svg>

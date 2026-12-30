@@ -32,6 +32,7 @@ type Overview = {
     courseLine: CoursePlanLineId;
     warZone: string;
     region: string;
+    growth?: import("@/lib/growth-schedule").GrowthSchedule;
     className: string;
     admission: string;
     queried: boolean;
@@ -232,6 +233,11 @@ function Dashboard({
   const [newStudentScore, setNewStudentScore] = useState("");
   const [newStudentProgramType, setNewStudentProgramType] = useState("");
   const [newStudentCourseLine, setNewStudentCourseLine] = useState<CoursePlanLineId>("moon");
+  const [newStudentOpeningMonth, setNewStudentOpeningMonth] = useState("");
+  const [newStudentOpeningDay, setNewStudentOpeningDay] = useState("");
+  const [newStudentExamMonth1, setNewStudentExamMonth1] = useState("");
+  const [newStudentExamMonth2, setNewStudentExamMonth2] = useState("");
+  const [newStudentExamMonth3, setNewStudentExamMonth3] = useState("");
   const [newStudentHomeworkLessonCount, setNewStudentHomeworkLessonCount] = useState("");
   const [newStudentVideoCount, setNewStudentVideoCount] = useState("");
   const [newStudentMessageCount, setNewStudentMessageCount] = useState("");
@@ -420,6 +426,11 @@ function Dashboard({
           score,
           programType: newStudentProgramType,
           courseLine: newStudentCourseLine,
+          openingMonth: newStudentOpeningMonth,
+          openingDay: newStudentOpeningDay,
+          examMonth1: newStudentExamMonth1,
+          examMonth2: newStudentExamMonth2,
+          examMonth3: newStudentExamMonth3,
           homeworkLessonCount: newStudentHomeworkLessonCount,
           videoCount: newStudentVideoCount,
           messageCount: newStudentMessageCount
@@ -439,6 +450,11 @@ function Dashboard({
     setNewStudentScore("");
     setNewStudentProgramType("");
     setNewStudentCourseLine("moon");
+    setNewStudentOpeningMonth("");
+    setNewStudentOpeningDay("");
+    setNewStudentExamMonth1("");
+    setNewStudentExamMonth2("");
+    setNewStudentExamMonth3("");
     setNewStudentHomeworkLessonCount("");
     setNewStudentVideoCount("");
     setNewStudentMessageCount("");
@@ -573,6 +589,7 @@ function Dashboard({
       "课线",
       "战区",
       "地区",
+      "开营月份", "开营日", "赛考点1月份", "赛考点2月份", "赛考点3月份",
       "老师",
       "查询状态",
       "查询次数",
@@ -591,6 +608,8 @@ function Dashboard({
       COURSE_PLAN_LINES[normalizeCoursePlanLine(student.courseLine)].name,
       student.warZone,
       student.region ?? "",
+      ...[student.growth?.month, student.growth?.day, student.growth?.first,
+        student.growth?.second, student.growth?.third].map(value => String(value ?? "")),
       student.teacherName,
       student.queried ? "已查询" : "未查询",
       String(student.queryCount),
@@ -728,7 +747,9 @@ function Dashboard({
           <section className="tool-panel">
             <h3>学生成绩信息</h3>
             <p>
-              支持 .xlsx 或 .csv，表头为：学生姓名、成绩、老师姓名、班级类型、课线、战区、地区、作业次数、视频次数、学生消息数。地区选填，建议填到城市，如“广东省深圳市”，与战区独立；缺少地区时展示通用政策咨询说明。旧表没有地区列时保留已有地区；地区单元格留空则清空已有地区。课线填写 Python、探月、小火箭、幼儿、低龄、高龄或 C++；B 端低龄与高龄入口分别填低龄、高龄，原幼儿及 Python 英才班入口仍填幼儿、Python。英才班课线的班级类型填写英才班，B 端 C++ 填写科特班。综合得分由系统自动生成；旧表未填写课线时默认使用探月。
+              支持 .xlsx 或 .csv，表头为：学生姓名、成绩、老师姓名、班级类型、课线、战区、地区、综合得分、开营月份、开营日、赛考点1月份、赛考点2月份、赛考点3月份。地区选填，表头也可写“城市”。地区与战区独立，不影响展示顺序。英才班录取后依次展示成长路径、科特与升学、优秀学员和学位预约。旧表没有地区列时保留已有地区；地区单元格留空则清空已有地区。课线填写 Python、探月、小火箭、幼儿、低龄、高龄或 C++；B 端低龄与高龄入口分别填低龄、高龄，原幼儿及 Python 英才班入口仍填幼儿、Python。英才班课线的班级类型填写英才班，B 端 C++ 填写科特班。A+ 无需填写综合得分，系统按学员固定生成 97～99 分的模拟分数，重复导入沿用原分；其他等级可选填综合得分（0～100，最多两位小数）；无需填写作业次数、视频次数和学生消息数；旧表未填写课线时默认使用探月。
+            </p>
+            <p><strong>英才班成长路径：</strong>开营月份、开营日、赛考点1月份、赛考点2月份、赛考点3月份。例如填 3、15、5、7、9，表示 3 月 15 日开营，5 月一级测试、7 月二级测试、9 月推荐参赛。月份填 1～12，开营日填当月日期数字。五列均不提供时保留已有安排；提供任一列即整组更新，未填项显示待定。
             </p>
             <input ref={studentImportRef} type="file" accept=".xlsx,.csv" disabled={uploadBusy} />
             <button disabled={uploadBusy} onClick={() => uploadFile("/api/admin/students/import", studentImportRef.current, "学生成绩")}>
@@ -752,7 +773,7 @@ function Dashboard({
       <section className="tool-panel wide">
         <h3>单个学员添加</h3>
         <p>名单按学生姓名、课线、班型匹配：相同组合更新原记录，不同课线或班型分别保留。请准确填写课线和班型。</p>
-        <p>{isAdmin ? "仅填写一个学生，添加后默认未分配老师；行为数据留空按 0 计算。" : "仅填写一个学生，添加后自动归属当前老师；行为数据留空按 0 计算。"}</p>
+        <p>{isAdmin ? "仅填写一个学生，添加后默认未分配老师；开营与赛考月份可选填。" : "仅填写一个学生，添加后自动归属当前老师；开营与赛考月份可选填。"}</p>
         <form className="single-student-form" onSubmit={addSingleStudent}>
           <label>
             <span>学生姓名</span>
@@ -781,6 +802,66 @@ function Dashboard({
               <option value="highage">高龄</option>
               <option value="cpp">C++</option>
             </select>
+          </label>
+          <label>
+            <span>开营月份</span>
+            <input
+              min="1"
+              max="12"
+              step="1"
+              type="number"
+              value={newStudentOpeningMonth}
+              onChange={(event) => setNewStudentOpeningMonth(event.target.value)}
+              placeholder="如 3"
+            />
+          </label>
+          <label>
+            <span>开营日</span>
+            <input
+              min="1"
+              max="31"
+              step="1"
+              type="number"
+              value={newStudentOpeningDay}
+              onChange={(event) => setNewStudentOpeningDay(event.target.value)}
+              placeholder="如 15"
+            />
+          </label>
+          <label>
+            <span>赛考点1月份</span>
+            <input
+              min="1"
+              max="12"
+              step="1"
+              type="number"
+              value={newStudentExamMonth1}
+              onChange={(event) => setNewStudentExamMonth1(event.target.value)}
+              placeholder="如 5"
+            />
+          </label>
+          <label>
+            <span>赛考点2月份</span>
+            <input
+              min="1"
+              max="12"
+              step="1"
+              type="number"
+              value={newStudentExamMonth2}
+              onChange={(event) => setNewStudentExamMonth2(event.target.value)}
+              placeholder="如 7"
+            />
+          </label>
+          <label>
+            <span>赛考点3月份</span>
+            <input
+              min="1"
+              max="12"
+              step="1"
+              type="number"
+              value={newStudentExamMonth3}
+              onChange={(event) => setNewStudentExamMonth3(event.target.value)}
+              placeholder="如 9"
+            />
           </label>
           <label>
             <span>提交作业课次数</span>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 188">
+  <defs>
+    <linearGradient id="gold" x2=".86" y2=".42">
+      <stop stop-color="#b1792c"/><stop offset=".34" stop-color="#fff1b3"/><stop offset=".48" stop-color="#ae6a1f"/><stop offset=".67" stop-color="#ffebac"/><stop offset="1" stop-color="#b48134"/>
+    </linearGradient>
+    <linearGradient id="silk" x2=".85" y2=".52">
+      <stop stop-color="#970008"/><stop offset=".15" stop-color="#ed221d"/><stop offset=".31" stop-color="#820009"/><stop offset=".49" stop-color="#bd070e"/><stop offset=".58" stop-color="#fa3822"/><stop offset=".8" stop-color="#97000a"/><stop offset="1" stop-color="#d22116"/>
+    </linearGradient>
+    <linearGradient id="fold" x2=".45" y2="1">
+      <stop stop-color="#7c0303"/><stop offset=".65" stop-color="#e42616"/><stop offset="1" stop-color="#760009"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 0H170Q140 25 117 62Q101 89 73 87L0 173Z" fill="#773015" opacity=".18"/>
+  <path d="M0 0H166C110 46 129 96 66 80L0 166Z" fill="url(#gold)"/>
+  <path d="M0 0H150C96 38 125 105 33 51L0 91Z" fill="url(#fold)"/>
+  <path d="M0 0H143C99 27 111 97 73 73C38 50 44 127 0 145Z" fill="url(#silk)"/>
+  <path d="M0 142C42 121 37 47 71 68Q82 78 93 76C68 79 76 67 61 76C47 87 38 139 0 159Z" fill="url(#gold)"/>
+</svg>
