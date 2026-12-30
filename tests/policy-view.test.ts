@@ -5,9 +5,40 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CoursePlanViewer } from "../components/CoursePlanViewer";
 import { AdmissionResult } from "../components/AdmissionResult";
-import { bClassName, planViews } from "../lib/plan-journey";
+import { bClassName, certificateSource, planStep, planViews } from "../lib/plan-journey";
 import { queryScopeForEntry } from "../lib/query-scope";
 import { getProgramQueryTitle } from "../lib/programs";
+
+test("return navigation preserves the original certificate URL but never follows external referrers", () => {
+  const origin = "https://bcmty.cn";
+  for (const path of ["/result?name=test&entry=brocket", "/demo/admission?entry=bcpp", "/water-army/result?score=A%2B"]) {
+    assert.equal(certificateSource(origin + path, origin), path);
+  }
+  assert.equal(certificateSource("https://other.example/result", origin), undefined);
+  assert.equal(certificateSource(origin + "/admin", origin), undefined);
+  assert.equal(certificateSource("", origin), undefined);
+});
+
+test("the certificate brackets each journey without skipping intermediate views", () => {
+  for (const entry of ["brocket", "bpython", "bcpp", "pykete"]) {
+    const pages = planViews({ entry, targetClass: bClassName(entry) ?? "科特班" });
+    for (const [index, view] of pages.entries()) {
+      assert.equal(planStep(pages, view, -1), pages[index - 1] ?? "certificate");
+      assert.equal(planStep(pages, view, 1), pages[index + 1] ?? "certificate");
+      assert.equal(planStep(pages, view, 0), undefined);
+    }
+  }
+});
+
+test("the dated certificate labels generated metrics in the score row, not the footer", () => {
+  const result = renderToStaticMarkup(createElement(AdmissionResult, {
+    result: { entry: "brocket", studentId: "demo", studentName: "测试学生", score: "A+", recommendedClass: "英才班",
+      admissionResult: "已录取", admissionDetail: "", advice: "", preferredCourseTime: null, queryDate: "2026年12月30日" }
+  }));
+  assert.match(result, /模拟得分.*能力等级.*模拟排名.*前10%/);
+  assert.match(result, /<footer>.*2026年12月30日/);
+  assert.doesNotMatch(result, /综合得分与排名为模拟值/);
+});
 
 test("B 2.0 retains course identity and skips the growth map only for B rocket", () => {
   for (const entry of ["bpython", "bmoon", "brocket", "bpreschool", "bhighage", "bcpp"]) {

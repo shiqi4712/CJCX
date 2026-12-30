@@ -17,3 +17,20 @@ export function planViews({ entry, targetClass }: Pick<CoursePlanPayload, "entry
   if (entry === "brocket") return ROCKET;
   return bClassName(entry) || isYingcaiClass(targetClass) ? V2 : STANDARD;
 }
+
+export function planStep(pages: readonly ViewId[], current: ViewId, step: number) {
+  const index = pages.indexOf(current);
+  if (index < 0 || Math.abs(step) !== 1) return;
+  const destination = index + step;
+  if (destination < 0 || destination >= pages.length) return "certificate";
+  return pages[destination];
+}
+
+export function certificateSource(referrer: string, origin: string) {
+  if (!referrer) return;
+  const source = new URL(referrer);
+  if (source.origin !== origin) return;
+  if (["/result", "/demo/admission", "/score-generator/result", "/water-army/result"].includes(source.pathname)) {
+    return source.pathname + source.search;
+  }
+}

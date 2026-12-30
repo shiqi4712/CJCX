@@ -49,6 +49,17 @@
   letter-spacing: .045em;
 }
 
+.message span {
+  display: block;
+  font-size: clamp(13px, 3.85cqw, 1em);
+  letter-spacing: 0;
+}
+.message span:last-child {
+  margin-top: 1.5cqw;
+  font-size: 1.04em;
+  letter-spacing: .12em;
+}
+
 .letter h2 {
   margin: 2.3cqw 0;
   font-size: max(20px, 5.5cqw);

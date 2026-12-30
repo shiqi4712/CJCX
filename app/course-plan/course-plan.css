@@ -1778,7 +1778,31 @@ body:has(.app-shell) {
   color: var(--ink);
 }
 html:has(.app-shell.report) { overscroll-behavior-y: none; }
-.report-sheet { padding-top: env(safe-area-inset-top); }
+.report-sheet { position: relative; padding-top: env(safe-area-inset-top); }
+.report .certificate-return {
+  position: absolute;
+  z-index: 1;
+  right: 3%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 8px;
+  border: 1px solid #942b211a;
+  border-radius: 22px;
+  background: #fffdf6ef;
+  color: var(--wine);
+  font-size: 12px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+.report .certificate-return + .growth-screen .growth-map-trigger {
+  padding-bottom: calc(62px + env(safe-area-inset-bottom));
+}
+.report .certificate-return + .growth-screen .growth-map {
+  max-height: max(440px, 100dvh - 62px - env(safe-area-inset-bottom));
+}
 @media (prefers-reduced-motion: no-preference) {
   .report-sheet { animation: report-turn .3s ease-out; }
   .report-sheet.reverse { --turn-offset: -32px; }

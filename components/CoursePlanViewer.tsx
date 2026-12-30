@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { queryEntryPath, queryResultPath } from "@/lib/query-scope";
-import { bClassName, planViews, type ViewId } from "@/lib/plan-journey";
+import { bClassName, certificateSource, planStep, planViews, type ViewId } from "@/lib/plan-journey";
 import { TalentPlan } from "@/components/TalentPlan";
 import { StudentShowcase } from "@/components/StudentShowcase";
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronUp,
   CalendarDays,
   Check,
   CheckCircle2,
@@ -362,16 +363,25 @@ export function CoursePlanViewer({ initialPayload, previewTalent = false }: {
 
   useEffect(() => {
     if (!ready || confirmedCourseTime) return;
-    const index = pages.indexOf(view);
+    function turn(step: number) {
+      const next = planStep(pages, view, step);
+      if (!next || (initialPayload && next === "certificate")) return false;
+      if (next === "certificate") returnToResult();
+      else navigate(next);
+      return true;
+    }
     const atEdge = (step: number) => step > 0
       ? window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 3
       : window.scrollY <= 3;
     const blocked = () => Boolean(document.querySelector('[aria-modal="true"]'));
-    let start: { x: number; y: number; top: boolean; bottom: boolean } | null = null;
+    let start: { x: number; y: number; top: boolean; bottom: boolean; onReturn: boolean } | null = null;
     function touchStart(event: TouchEvent) {
       const touch = event.touches[0];
       start = event.touches.length === 1 && !blocked()
-        ? { x: touch.clientX, y: touch.clientY, top: atEdge(-1), bottom: atEdge(1) }
+        ? {
+            x: touch.clientX, y: touch.clientY, top: atEdge(-1), bottom: atEdge(1),
+            onReturn: event.target instanceof Element && !!event.target.closest(".certificate-return")
+          }
         : null;
     }
     function touchEnd(event: TouchEvent) {
@@ -381,9 +391,12 @@ export function CoursePlanViewer({ initialPayload, previewTalent = false }: {
       const touch = event.changedTouches[0];
       const dy = origin.y - touch.clientY;
       if (Math.abs(dy) < 46 || Math.abs(dy) <= Math.abs(origin.x - touch.clientX)) return;
+      if (origin.onReturn && dy > 0) {
+        returnToResult();
+        return;
+      }
       const step = Math.sign(dy);
-      const next = pages[index + step];
-      if (next && (step > 0 ? origin.bottom : origin.top) && atEdge(step)) navigate(next);
+      if ((step > 0 ? origin.bottom : origin.top) && atEdge(step)) turn(step);
     }
     // Treat the entire trackpad momentum tail as part of the original gesture.
     let distance = 0;
@@ -398,20 +411,15 @@ export function CoursePlanViewer({ initialPayload, previewTalent = false }: {
       }
       wheelEnd.current = now;
       distance += event.deltaY * (event.deltaMode === 0 ? 1 : 16);
-      const next = pages[index + step];
-      if (eligible && next && distance * step >= 40 && atEdge(step)) {
+      if (eligible && distance * step >= 40 && atEdge(step)) {
         eligible = false;
-        navigate(next);
+        turn(step);
       }
     }
     function keyDown(event: KeyboardEvent) {
       if (event.repeat || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || blocked()) return;
       const step = event.key === "PageDown" ? 1 : event.key === "PageUp" ? -1 : 0;
-      const next = pages[index + step];
-      if (step && next && atEdge(step)) {
-        event.preventDefault();
-        navigate(next);
-      }
+      if (step && atEdge(step) && turn(step)) event.preventDefault();
     }
     window.addEventListener("keydown", keyDown);
     window.addEventListener("touchstart", touchStart, { passive: true });
@@ -423,16 +431,26 @@ export function CoursePlanViewer({ initialPayload, previewTalent = false }: {
       window.removeEventListener("touchend", touchEnd);
       window.removeEventListener("wheel", wheel);
     };
-  }, [ready, view, pages, confirmedCourseTime]);
+  }, [ready, view, pages, confirmedCourseTime, payload, initialPayload]);
   if (!ready) return <main className="app-shell" aria-busy="true" />;
   function returnToResult() {
+    const source = certificateSource(document.referrer, window.location.origin);
+    if (source && window.history.length > 1) {
+      window.history.back();
+      return;
+    }
     const student = payload.student?.trim();
-    window.location.href = student && student !== "学生" ? queryResultPath(student, payload.entry) : queryEntryPath(payload.entry);
+    window.location.replace(source ?? (student && student !== "学生" ? queryResultPath(student, payload.entry) : queryEntryPath(payload.entry)));
   }
   function handleSaved(courseTime: string) { setPayload((current) => ({ ...current, preferredCourseTime: courseTime })); setConfirmedCourseTime(courseTime); }
   return (
     <main className="app-shell report">
       <div key={view} className={backward ? "report-sheet reverse" : "report-sheet"}>
+        {!initialPayload && view === pages[0] && pages.includes("talent") && (
+          <button type="button" className="certificate-return" onClick={returnToResult} title="上滑或点击返回录取通知书">
+            <ChevronUp size={16} aria-hidden="true" />返回证书
+          </button>
+        )}
         {view === "roadmap" && <RoadmapView payload={payload} onBack={returnToResult} onNext={() => navigate(pages[1])} />}
         {view === "talent" && <TalentPlan program={bClassName(payload.entry)} onNext={() => navigate("showcase")} />}
         {view === "showcase" && <StudentShowcase program={bClassName(payload.entry)} />}
